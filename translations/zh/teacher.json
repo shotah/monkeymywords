@@ -1,0 +1,13 @@
+{
+  "title": "教师工作台",
+  "groupsHeading": "你的小组",
+  "addStudentHeading": "向小组添加学生",
+  "selectGroup": "选择小组",
+  "newStudentHint": "学生 ID 留空时可填写下方信息创建新账号；服务器会生成一次性密码，提交后可复制。",
+  "studentUserId": "已有学生用户 ID（可选）",
+  "addStudentSubmit": "添加学生",
+  "assignCategoryHeading": "为学生分配分类",
+  "selectStudent": "选择学生",
+  "selectCategory": "选择分类",
+  "assignCategorySubmit": "分配分类"
+}

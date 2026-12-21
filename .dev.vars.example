@@ -1,0 +1,5 @@
+BETTER_AUTH_SECRET=local-dev-secret-at-least-32-characters-long
+BETTER_AUTH_URL=http://localhost:5173
+SEED_ADMIN_EMAIL=zoe.m@example.net
+SEED_ADMIN_PASSWORD=MonkeyAdmin123!
+SEED_ADMIN_NAME=Zoe Admin

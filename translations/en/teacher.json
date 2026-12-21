@@ -1,0 +1,13 @@
+{
+  "title": "Teacher dashboard",
+  "groupsHeading": "Your groups",
+  "addStudentHeading": "Add student to group",
+  "selectGroup": "Select group",
+  "newStudentHint": "Leave student ID blank to create a new account; the server generates a one-time password you can copy after submit.",
+  "studentUserId": "Existing student user ID (optional)",
+  "addStudentSubmit": "Add student",
+  "assignCategoryHeading": "Assign category to student",
+  "selectStudent": "Select student",
+  "selectCategory": "Select category",
+  "assignCategorySubmit": "Assign category"
+}

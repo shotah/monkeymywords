@@ -1,0 +1,8 @@
+{
+  "title": "登录",
+  "subtitle": "请使用学校提供的邮箱和密码。",
+  "submit": "登录",
+  "signingIn": "正在登录…",
+  "backHome": "返回首页",
+  "invalidCredentials": "邮箱或密码不正确。"
+}

@@ -1,0 +1,13 @@
+{
+  "changePasswordHeading": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmNewPassword": "Confirm new password",
+  "changePasswordSubmit": "Update password",
+  "changingPassword": "Updating…",
+  "passwordChanged": "Your password was updated.",
+  "passwordMismatch": "New passwords do not match.",
+  "passwordChangeRequired": "You must set a new password before using MonkeyMyWords. Use the temporary password you were given as the current password.",
+  "generatedPasswordTitle": "One-time password (copy now)",
+  "generatedPasswordHint": "Share this password securely. It is shown only once. The new user must change it at first sign-in."
+}

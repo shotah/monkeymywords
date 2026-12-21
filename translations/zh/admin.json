@@ -1,0 +1,22 @@
+{
+  "title": "管理员工作台",
+  "usersHeading": "用户",
+  "createUserHeading": "创建用户（管理员、教师或学生）",
+  "createUserSubmit": "创建用户",
+  "groupsHeading": "小组",
+  "createGroupHeading": "创建小组",
+  "groupName": "小组名称",
+  "createGroupSubmit": "创建小组",
+  "assignTeacherHeading": "为小组分配教师",
+  "selectGroup": "选择小组",
+  "selectTeacher": "选择教师",
+  "setKeywordsHeading": "设置小组关键词",
+  "categoriesHeading": "分类",
+  "createCategoryHeading": "创建分类",
+  "categoryName": "分类名称",
+  "createCategorySubmit": "创建分类",
+  "banUser": "封禁",
+  "unbanUser": "解封",
+  "userBannedBadge": "已封禁",
+  "superAdminBadge": "超级管理员"
+}

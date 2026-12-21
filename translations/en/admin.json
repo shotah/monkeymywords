@@ -1,0 +1,22 @@
+{
+  "title": "Admin dashboard",
+  "usersHeading": "Users",
+  "createUserHeading": "Create user (admin, teacher, or student)",
+  "createUserSubmit": "Create user",
+  "groupsHeading": "Groups",
+  "createGroupHeading": "Create group",
+  "groupName": "Group name",
+  "createGroupSubmit": "Create group",
+  "assignTeacherHeading": "Assign teacher to group",
+  "selectGroup": "Select group",
+  "selectTeacher": "Select teacher",
+  "setKeywordsHeading": "Set group keywords",
+  "categoriesHeading": "Categories",
+  "createCategoryHeading": "Create category",
+  "categoryName": "Category name",
+  "createCategorySubmit": "Create category",
+  "banUser": "Ban",
+  "unbanUser": "Unban",
+  "userBannedBadge": "Banned",
+  "superAdminBadge": "Super admin"
+}
