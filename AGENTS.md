@@ -76,7 +76,7 @@ In place:
 - Starter practice apps: `/apps`, `/apps/flash-cards`, `/apps/word-match` (hardcoded Animals deck; zh→en or en→zh)
 - Bilingual UI (`zh` default, `en`), theme catalog with split-circle picker (default dark)
 - Account controls: change password, admin ban/unban, last active admin protection
-- GitHub Actions: lint, typecheck, test, audit, dry-run deploy on PRs; migrate, admin seed, deploy on `main`
+- GitHub Actions: lint, fmt:check, typecheck, test, audit, dry-run deploy on PRs; migrate, admin seed, deploy on `main`
 - `README.md`, `SECURITY.md`, and `docs/design.md`, `docs/architecture.md`, `docs/repo-map.md`
 
 Not started (see `docs/design.md`):

@@ -128,7 +128,7 @@ Workflow: `.github/workflows/deploy.yml`
 **Every PR and push to `main`:**
 
 - `npm ci`, `npm audit --omit=dev --audit-level=high`
-- `npm run lint` (Oxlint + ESLint), `npm run typecheck`, `npm test`
+- `npm run lint` (Oxlint + ESLint), `npm run fmt:check`, `npm run typecheck`, `npm test`
 - `npx cf build` (production D1 id on `main` push only)
 - `npx cf deploy --prebuilt --dry-run` (no Cloudflare credentials)
 

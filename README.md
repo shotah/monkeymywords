@@ -41,7 +41,7 @@ Signed-in users can open two starter practice apps from `/apps`: flash cards (`/
 | `npm run lint:fix`             | Oxlint + ESLint with auto-fix                                |
 | `npm run fmt`                  | Oxfmt (format in place)                                      |
 | `npm run fmt:fix`              | Oxfmt (same as `fmt`)                                        |
-| `npm run fmt:check`            | Oxfmt check only (not run in CI yet)                         |
+| `npm run fmt:check`            | Oxfmt check only                                             |
 | `npm run test`                 | Vitest (auth helper unit tests)                              |
 
 `npm install` runs `lefthook install` so pre-commit hooks format staged files with Oxfmt and lint them with Oxlint.
@@ -85,7 +85,7 @@ All `/api/*` handlers apply per-IP, per-path rate limits (see [docs/architecture
 
 CI is defined in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It follows the [Cloudflare `cf` in CI](https://developers.cloudflare.com/cf/ci/) flow:
 
-- **Pull requests** and **pushes to `main`**: Node 24, `npm ci`, lint, typecheck, test, `npx cf build`, then `npx cf deploy --prebuilt --dry-run` (no Cloudflare credentials; safe for fork PRs).
+- **Pull requests** and **pushes to `main`**: Node 24, `npm ci`, lint, fmt:check, typecheck, test, `npx cf build`, then `npx cf deploy --prebuilt --dry-run` (no Cloudflare credentials; safe for fork PRs).
 - **Push to `main` only**: apply remote D1 migrations, seed the first admin (if missing), then `npx cf deploy --prebuilt` with API credentials.
 
 Production admin seeding uses `npm run db:seed:admin:remote`, which writes to remote D1 through the [Cloudflare D1 HTTP API](https://developers.cloudflare.com/d1/best-practices/query-d1/) (`POST /accounts/{account_id}/d1/database/{database_id}/query`), the same endpoint behind `npx cf d1 query`. Better Auth creates the user and hashes the password; no demo teacher/student are seeded in production.
