@@ -21,7 +21,7 @@ const MESSAGES = {
     heroCtaSecondary: "登录",
     screenshotsTitle: "产品界面一览",
     screenshotsIntro:
-      "以下为本地演示环境的界面截图，涵盖不同主题与角色；英文说明可通过页顶语言切换查看。",
+      "以下为本地演示环境的界面截图，涵盖不同主题与角色；通过页顶语言切换可同步更换截图与说明文字（中/英界面各一套）。",
     screenshotLoginCaption: "登录 · 深色主题",
     screenshotLoginAlt: "登录页：邮箱与密码表单，深色主题。",
     screenshotAdminUsersCaption: "管理员用户 · 浅色主题",
@@ -95,7 +95,8 @@ const MESSAGES = {
     heroCtaPrimary: "Open the app",
     heroCtaSecondary: "Log in",
     screenshotsTitle: "Screenshots",
-    screenshotsIntro: "Local demo captures showing different themes and roles.",
+    screenshotsIntro:
+      "Local demo captures across themes and roles. Use the language toggle at the top to switch screenshot images and captions between Chinese and English UI.",
     screenshotLoginCaption: "Login · dark theme",
     screenshotLoginAlt: "Sign-in page with email and password fields, dark theme.",
     screenshotAdminUsersCaption: "Admin users · light theme",
@@ -236,6 +237,13 @@ function applyLocale() {
     const key = node.getAttribute("data-i18n-alt");
     if (key && key in strings) {
       node.setAttribute("alt", strings[key]);
+    }
+  });
+
+  document.querySelectorAll("[data-screenshot]").forEach((node) => {
+    const id = node.getAttribute("data-screenshot");
+    if (id && node instanceof HTMLImageElement) {
+      node.src = `./screenshots/${id}-${locale}.png`;
     }
   });
 

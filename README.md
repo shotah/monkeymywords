@@ -6,31 +6,40 @@ Signed-in users can open two starter practice apps from `/apps`: flash cards (`/
 
 ## Screenshots
 
-Local demo mobile captures (390×844 PNG) in different themes. Regenerate with `npm run screenshots` (Playwright; starts the local dev server if health is down; first run may need `npx playwright install chromium`).
+Local demo mobile captures (390×844 PNG) in different themes. `npm run screenshots` writes both Chinese (`*-zh.png`) and English (`*-en.png`) for each page (Playwright; starts the local dev server if health is down; first run may need `npx playwright install chromium`). This README shows the English shots; GitHub Pages switches with the language toggle.
 
-<img src="pages/screenshots/login.png" width="390" alt="Sign-in page with email and password fields, dark theme." />
-
-**Login** — dark theme
-
-<img src="pages/screenshots/admin-users.png" width="390" alt="Admin dashboard header and users list, light theme." />
-
-**Admin users** — light theme
-
-<img src="pages/screenshots/student-progress.png" width="390" alt="Student progress summary with practice stats, ocean theme." />
-
-**Student progress** — ocean theme
-
-<img src="pages/screenshots/teacher-progress.png" width="390" alt="Teacher group progress rollup for owned groups, warm-dark theme." />
-
-**Teacher progress** — warm-dark theme
-
-<img src="pages/screenshots/flash-cards.png" width="390" alt="Flash cards practice for the Animals deck, high-contrast light theme." />
-
-**Flash cards** — high-contrast light theme
-
-<img src="pages/screenshots/word-match.png" width="390" alt="Word match pairing game for the Animals deck, high-contrast dark theme." />
-
-**Word match** — high-contrast dark theme
+<table>
+  <tr>
+    <td>
+      <img src="pages/screenshots/login-en.png" width="280" alt="Sign-in page with email and password fields, dark theme." /><br />
+      <strong>Login</strong> — dark theme
+    </td>
+    <td>
+      <img src="pages/screenshots/admin-users-en.png" width="280" alt="Admin dashboard header and users list, light theme." /><br />
+      <strong>Admin users</strong> — light theme
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="pages/screenshots/student-progress-en.png" width="280" alt="Student progress summary with practice stats, ocean theme." /><br />
+      <strong>Student progress</strong> — ocean theme
+    </td>
+    <td>
+      <img src="pages/screenshots/teacher-progress-en.png" width="280" alt="Teacher group progress rollup for owned groups, warm-dark theme." /><br />
+      <strong>Teacher progress</strong> — warm-dark theme
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src="pages/screenshots/flash-cards-en.png" width="280" alt="Flash cards practice for the Animals deck, high-contrast light theme." /><br />
+      <strong>Flash cards</strong> — high-contrast light theme
+    </td>
+    <td>
+      <img src="pages/screenshots/word-match-en.png" width="280" alt="Word match pairing game for the Animals deck, high-contrast dark theme." /><br />
+      <strong>Word match</strong> — high-contrast dark theme
+    </td>
+  </tr>
+</table>
 
 ## Docs
 

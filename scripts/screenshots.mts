@@ -14,9 +14,11 @@ import { parseDevVarsFile, requireAuthSeedFromRecord, type SeedAdmin } from "./l
 import {
   DEFAULT_SCREENSHOT_OUT_DIR,
   DEFAULT_SCREENSHOT_VIEWPORT,
+  SCREENSHOT_LOCALES,
   SCREENSHOT_SHOTS,
   resolveScreenshotBaseUrl,
   screenshotFileName,
+  type ScreenshotLocale,
   type ScreenshotRole,
   type ScreenshotShot,
 } from "./lib/screenshot-catalog";
@@ -220,11 +222,12 @@ async function applyThemeAndLocale(
   page: Page,
   baseUrl: string,
   shot: ScreenshotShot,
+  locale: ScreenshotLocale,
 ): Promise<void> {
   const domain = cookieDomain(baseUrl);
   await context.addCookies([
     { name: THEME_COOKIE, value: shot.theme, domain, path: "/" },
-    { name: LOCALE_COOKIE, value: shot.locale, domain, path: "/" },
+    { name: LOCALE_COOKIE, value: locale, domain, path: "/" },
   ]);
   await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
   await page.evaluate(
@@ -236,7 +239,7 @@ async function applyThemeAndLocale(
       themeKey: THEME_STORAGE_KEY,
       theme: shot.theme,
       localeKey: LOCALE_COOKIE,
-      locale: shot.locale,
+      locale,
     },
   );
 }
@@ -302,9 +305,10 @@ async function captureShot(
   context: BrowserContext,
   baseUrl: string,
   shot: ScreenshotShot,
+  locale: ScreenshotLocale,
   outDir: string,
 ): Promise<string> {
-  await applyThemeAndLocale(context, page, baseUrl, shot);
+  await applyThemeAndLocale(context, page, baseUrl, shot, locale);
   const target = `${baseUrl}${shot.path}`;
   await page.goto(target, { waitUntil: "domcontentloaded" });
 
@@ -350,11 +354,21 @@ async function captureShot(
     );
   }
 
-  const fileName = screenshotFileName(shot);
+  const fileName = screenshotFileName(shot, locale);
   const filePath = path.join(outDir, fileName);
   await page.screenshot({ path: filePath, fullPage: shot.fullPage });
   console.log(filePath);
   return fileName;
+}
+
+function deleteObsoleteScreenshotFiles(outDir: string): void {
+  for (const shot of SCREENSHOT_SHOTS) {
+    const legacyPath = path.join(outDir, `${shot.id}.png`);
+    if (fs.existsSync(legacyPath)) {
+      fs.unlinkSync(legacyPath);
+      console.log(`Removed obsolete ${legacyPath}`);
+    }
+  }
 }
 
 async function main() {
@@ -403,12 +417,16 @@ async function main() {
         }
 
         for (const shot of shots) {
-          await captureShot(page, context, baseUrl, shot, outDir);
+          for (const locale of SCREENSHOT_LOCALES) {
+            await captureShot(page, context, baseUrl, shot, locale, outDir);
+          }
         }
       } finally {
         await context.close();
       }
     }
+
+    deleteObsoleteScreenshotFiles(outDir);
   } finally {
     if (browser) await browser.close();
     if (devChild) await stopDevServer(devChild);

@@ -30,13 +30,13 @@ jobs:
           test -f pages/.nojekyll
           grep -q 'href="./styles.css"' pages/index.html
           grep -q 'src="./site.js"' pages/index.html
-          grep -q './screenshots/login.png' pages/index.html
-          test -f pages/screenshots/login.png
-          test -f pages/screenshots/admin-users.png
-          test -f pages/screenshots/student-progress.png
-          test -f pages/screenshots/teacher-progress.png
-          test -f pages/screenshots/flash-cards.png
-          test -f pages/screenshots/word-match.png
+          grep -q './screenshots/login-zh.png' pages/index.html
+          grep -q 'data-screenshot="login"' pages/index.html
+          for id in login admin-users student-progress teacher-progress flash-cards word-match; do
+            for loc in zh en; do
+              test -f "pages/screenshots/${id}-${loc}.png"
+            done
+          done
 
   deploy:
     if: github.event_name != 'pull_request'

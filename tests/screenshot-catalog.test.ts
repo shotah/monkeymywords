@@ -7,6 +7,7 @@ import {
   DEFAULT_SCREENSHOT_VIEWPORT,
   isLocalScreenshotBaseUrl,
   resolveScreenshotBaseUrl,
+  SCREENSHOT_LOCALES,
   SCREENSHOT_SHOTS,
   screenshotFileName,
   type ScreenshotShot,
@@ -52,6 +53,15 @@ describe("SCREENSHOT_SHOTS catalog", () => {
     }
   });
 
+  it("captures each shot in zh and en", () => {
+    expect(SCREENSHOT_LOCALES).toEqual(["zh", "en"]);
+    const expectedFiles = SCREENSHOT_SHOTS.flatMap((shot) =>
+      SCREENSHOT_LOCALES.map((locale) => screenshotFileName(shot, locale)),
+    );
+    expect(expectedFiles).toHaveLength(SCREENSHOT_SHOTS.length * SCREENSHOT_LOCALES.length);
+    expect(new Set(expectedFiles).size).toBe(expectedFiles.length);
+  });
+
   it("scrolls admin-users to the users heading", () => {
     const adminUsers = SCREENSHOT_SHOTS.find((shot) => shot.id === "admin-users");
     expect(adminUsers?.scrollToSelector).toBe('[data-screenshot="admin-users"]');
@@ -59,8 +69,10 @@ describe("SCREENSHOT_SHOTS catalog", () => {
 });
 
 describe("screenshotFileName", () => {
-  it("returns id plus .png", () => {
-    expect(screenshotFileName(SCREENSHOT_SHOTS[0]!)).toBe(`${SCREENSHOT_SHOTS[0]!.id}.png`);
+  it("returns id-locale.png", () => {
+    const shot = SCREENSHOT_SHOTS[0]!;
+    expect(screenshotFileName(shot, "zh")).toBe(`${shot.id}-zh.png`);
+    expect(screenshotFileName(shot, "en")).toBe(`${shot.id}-en.png`);
   });
 });
 

@@ -10,7 +10,6 @@ export type ScreenshotShot = {
   path: string;
   role: ScreenshotRole;
   theme: AppTheme;
-  locale: ScreenshotLocale;
   fullPage: boolean;
   waitForSelector?: string;
   scrollToSelector?: string;
@@ -18,7 +17,7 @@ export type ScreenshotShot = {
 
 const SCREENSHOT_ROLES: readonly ScreenshotRole[] = ["public", "admin", "teacher", "student"];
 
-const SCREENSHOT_LOCALES: readonly ScreenshotLocale[] = ["zh", "en"];
+export const SCREENSHOT_LOCALES: readonly ScreenshotLocale[] = ["zh", "en"];
 
 const SHOT_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -28,7 +27,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/login",
     role: "public",
     theme: "dark",
-    locale: "zh",
     fullPage: false,
     waitForSelector: 'input[name="email"]',
   },
@@ -37,7 +35,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/admin",
     role: "admin",
     theme: "light",
-    locale: "zh",
     fullPage: false,
     scrollToSelector: '[data-screenshot="admin-users"]',
   },
@@ -46,7 +43,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/progress",
     role: "student",
     theme: "ocean",
-    locale: "zh",
     fullPage: false,
   },
   {
@@ -54,7 +50,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/teacher/progress",
     role: "teacher",
     theme: "warm-dark",
-    locale: "zh",
     fullPage: false,
   },
   {
@@ -62,7 +57,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/apps/flash-cards",
     role: "student",
     theme: "high-contrast-light",
-    locale: "zh",
     fullPage: false,
   },
   {
@@ -70,7 +64,6 @@ export const SCREENSHOT_SHOTS: readonly ScreenshotShot[] = [
     path: "/apps/word-match",
     role: "student",
     theme: "high-contrast-dark",
-    locale: "zh",
     fullPage: false,
   },
 ];
@@ -82,8 +75,8 @@ export const DEFAULT_SCREENSHOT_VIEWPORT = {
   height: 844,
 } as const;
 
-export function screenshotFileName(shot: ScreenshotShot): string {
-  return `${shot.id}.png`;
+export function screenshotFileName(shot: ScreenshotShot, locale: ScreenshotLocale): string {
+  return `${shot.id}-${locale}.png`;
 }
 
 export function assertScreenshotCatalog(shots: readonly ScreenshotShot[]): void {
@@ -113,10 +106,6 @@ export function assertScreenshotCatalog(shots: readonly ScreenshotShot[]): void 
 
     if (!SCREENSHOT_ROLES.includes(shot.role)) {
       throw new Error(`Unknown role "${shot.role}" for screenshot "${shot.id}".`);
-    }
-
-    if (!SCREENSHOT_LOCALES.includes(shot.locale)) {
-      throw new Error(`Unknown locale "${shot.locale}" for screenshot "${shot.id}".`);
     }
 
     if (shot.scrollToSelector !== undefined) {

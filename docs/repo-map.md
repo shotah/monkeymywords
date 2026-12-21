@@ -39,7 +39,7 @@ Start here to avoid wandering the tree. This is the MonkeyMyWords repo.
 ├── translations/             en/, zh/ section JSON + index.ts
 ├── migrations/               D1 SQL (ordered)
 ├── pages/                    Static GitHub Pages showcase (public marketing site)
-│   └── screenshots/          UI PNG captures (README + Pages gallery; `npm run screenshots`)
+│   └── screenshots/          UI PNG captures per page × locale (`{id}-zh.png`, `{id}-en.png`; `npm run screenshots`)
 ├── scripts/                  Local migrate/seed, remote admin seed, screenshots, review diff dump
 ├── tests/                    Vitest unit tests
 ├── .github/workflows/        deploy.yml (Cloudflare), pages.yml (GitHub Pages)
