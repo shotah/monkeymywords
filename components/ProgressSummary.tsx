@@ -108,8 +108,8 @@ export function ProgressSummary({ endpoint, ownView }: { endpoint: string; ownVi
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5 text-sm">
-        <p>
+      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-4 text-sm sm:p-5">
+        <p className="min-w-0 break-words">
           <span className="font-medium">{summary.user.name}</span>
           <span className="text-mmw-muted"> — {roleKey ? t(roleKey) : summary.user.role}</span>
         </p>
@@ -121,23 +121,23 @@ export function ProgressSummary({ endpoint, ownView }: { endpoint: string; ownVi
         <ul className="space-y-4">
           {summary.lessons.map((lesson) => (
             <li
-              className="rounded-lg border border-mmw-border bg-mmw-surface p-5"
+              className="rounded-lg border border-mmw-border bg-mmw-surface p-4 sm:p-5"
               key={`${lesson.lessonId}:${lesson.gameId}:${lesson.direction}`}
             >
-              <h2 className="text-lg font-semibold">
+              <h2 className="break-words text-lg font-semibold">
                 {lessonLabel(lesson.lessonId, t)} · {gameLabel(lesson.gameId, t)}
               </h2>
               <p className="mt-1 text-sm text-mmw-muted">{directionLabel(lesson.direction, t)}</p>
-              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                <div>
+              <dl className="mt-4 grid min-w-0 gap-3 text-sm sm:grid-cols-2">
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.attempts")}</dt>
                   <dd className="font-medium">{lesson.attemptCount}</dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.passes")}</dt>
                   <dd className="font-medium">{lesson.passCount}</dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.attemptsBeforeFirstPass")}</dt>
                   <dd className="font-medium">
                     {lesson.attemptsBeforeFirstPass === null
@@ -145,21 +145,23 @@ export function ProgressSummary({ endpoint, ownView }: { endpoint: string; ownVi
                       : lesson.attemptsBeforeFirstPass}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.latestScore")}</dt>
                   <dd className="font-medium">
                     {lesson.latestScore.correct} / {lesson.latestScore.total}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.latestResult")}</dt>
                   <dd className="font-medium">
                     {lesson.latestPassed ? t("progress.passed") : t("progress.notPassed")}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-mmw-muted">{t("progress.lastPracticed")}</dt>
-                  <dd className="font-medium">{formatFinishedAt(lesson.lastFinishedAt, locale)}</dd>
+                  <dd className="break-words font-medium">
+                    {formatFinishedAt(lesson.lastFinishedAt, locale)}
+                  </dd>
                 </div>
               </dl>
               <div className="mt-4">
@@ -170,11 +172,11 @@ export function ProgressSummary({ endpoint, ownView }: { endpoint: string; ownVi
                   <ul className="mt-2 divide-y divide-mmw-border rounded-lg border border-mmw-border text-sm">
                     {lesson.missedWords.map((missed) => (
                       <li
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-2"
+                        className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-2"
                         key={missed.wordId}
                       >
-                        <span>{wordLabel(missed.wordId)}</span>
-                        <span className="text-mmw-muted">
+                        <span className="min-w-0 break-words">{wordLabel(missed.wordId)}</span>
+                        <span className="shrink-0 text-mmw-muted">
                           {t("progress.missCount")}: {missed.missCount}
                         </span>
                       </li>

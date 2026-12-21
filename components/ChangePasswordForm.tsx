@@ -51,7 +51,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
   }
 
   return (
-    <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5">
+    <section className="rounded-lg border border-mmw-border bg-mmw-surface p-4 sm:p-5">
       {forced ? null : (
         <h2 className="mb-4 text-lg font-semibold">{t("account.changePasswordHeading")}</h2>
       )}
@@ -70,7 +70,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
           {t("account.currentPassword")}
           <input
             autoComplete="current-password"
-            className="mt-1 w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="mt-1 w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setCurrentPassword(e.target.value)}
             required
             type="password"
@@ -81,7 +81,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
           {t("account.newPassword")}
           <input
             autoComplete="new-password"
-            className="mt-1 w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="mt-1 w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             minLength={8}
             onChange={(e) => setNewPassword(e.target.value)}
             required
@@ -93,7 +93,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
           {t("account.confirmNewPassword")}
           <input
             autoComplete="new-password"
-            className="mt-1 w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="mt-1 w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             minLength={8}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
@@ -102,7 +102,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
           />
         </label>
         <button
-          className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-60"
+          className="min-h-11 w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-60 sm:w-auto"
           disabled={submitting}
           type="submit"
         >

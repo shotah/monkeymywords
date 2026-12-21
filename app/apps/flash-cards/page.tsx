@@ -16,7 +16,9 @@ export default async function FlashCardsPage() {
           {t(locale, "apps.backToApps")}
         </Link>
       </p>
-      <h1 className="mb-6 text-3xl font-semibold">{t(locale, "apps.flashCardsTitle")}</h1>
+      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">
+        {t(locale, "apps.flashCardsTitle")}
+      </h1>
       <FlashCardsGame />
     </AppShell>
   );

@@ -19,6 +19,21 @@ const MESSAGES = {
       "MonkeyMyWords 帮助学校用关键词标记学生小组、分配教师，并为每位学习者设置合适的词汇分类。",
     heroCtaPrimary: "打开应用",
     heroCtaSecondary: "登录",
+    screenshotsTitle: "产品界面一览",
+    screenshotsIntro:
+      "以下为本地演示环境的界面截图，涵盖不同主题与角色；英文说明可通过页顶语言切换查看。",
+    screenshotLoginCaption: "登录 · 深色主题",
+    screenshotLoginAlt: "登录页：邮箱与密码表单，深色主题。",
+    screenshotAdminUsersCaption: "管理员用户 · 浅色主题",
+    screenshotAdminUsersAlt: "管理员界面：页头与用户列表，浅色主题。",
+    screenshotStudentProgressCaption: "学生进度 · 海洋主题",
+    screenshotStudentProgressAlt: "学生进度页：练习统计摘要，海洋主题。",
+    screenshotTeacherProgressCaption: "教师进度 · 暖色深色主题",
+    screenshotTeacherProgressAlt: "教师小组进度：所负责班级的学习汇总，暖色深色主题。",
+    screenshotFlashCardsCaption: "闪卡 · 高对比浅色",
+    screenshotFlashCardsAlt: "闪卡练习：Animals 词表翻卡界面，高对比浅色主题。",
+    screenshotWordMatchCaption: "单词配对 · 高对比深色",
+    screenshotWordMatchAlt: "单词配对：中英文配对游戏，高对比深色主题。",
     audienceTitle: "面向学校与班级",
     audienceIntro:
       "为需要把名单、教师和词汇安排理清楚的学校而设计。教师专注自己的小组，学生只看到自己被分配的内容。",
@@ -79,6 +94,23 @@ const MESSAGES = {
       "MonkeyMyWords helps schools organize students into keyword-tagged groups, assign teachers, and give each learner the categories they need.",
     heroCtaPrimary: "Open the app",
     heroCtaSecondary: "Log in",
+    screenshotsTitle: "Screenshots",
+    screenshotsIntro: "Local demo captures showing different themes and roles.",
+    screenshotLoginCaption: "Login · dark theme",
+    screenshotLoginAlt: "Sign-in page with email and password fields, dark theme.",
+    screenshotAdminUsersCaption: "Admin users · light theme",
+    screenshotAdminUsersAlt: "Admin dashboard header and users list, light theme.",
+    screenshotStudentProgressCaption: "Student progress · ocean theme",
+    screenshotStudentProgressAlt: "Student progress summary with practice stats, ocean theme.",
+    screenshotTeacherProgressCaption: "Teacher progress · warm-dark theme",
+    screenshotTeacherProgressAlt:
+      "Teacher group progress rollup for owned groups, warm-dark theme.",
+    screenshotFlashCardsCaption: "Flash cards · high-contrast light",
+    screenshotFlashCardsAlt:
+      "Flash cards practice for the Animals deck, high-contrast light theme.",
+    screenshotWordMatchCaption: "Word match · high-contrast dark",
+    screenshotWordMatchAlt:
+      "Word match pairing game for the Animals deck, high-contrast dark theme.",
     audienceTitle: "Built for schools and classes",
     audienceIntro:
       "For teams that need clear rosters, teacher assignments, and vocabulary organization. Teachers work within their groups; students see only what is assigned to them.",
@@ -197,6 +229,13 @@ function applyLocale() {
     const key = node.getAttribute("data-i18n-aria");
     if (key && key in strings) {
       node.setAttribute("aria-label", strings[key]);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-alt]").forEach((node) => {
+    const key = node.getAttribute("data-i18n-alt");
+    if (key && key in strings) {
+      node.setAttribute("alt", strings[key]);
     }
   });
 

@@ -114,6 +114,7 @@ npm run ncu
 npm run ncu:update
 npm run typecheck
 npm test
+npm run screenshots  # local Playwright captures into pages/screenshots/
 npm run check      # lint + a11y + fmt:check + typecheck + test
 npm run review:diff  # staged, unstaged, and untracked diffs for review
 npm run deploy

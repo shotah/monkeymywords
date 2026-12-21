@@ -16,7 +16,9 @@ export default async function WordMatchPage() {
           {t(locale, "apps.backToApps")}
         </Link>
       </p>
-      <h1 className="mb-6 text-3xl font-semibold">{t(locale, "apps.wordMatchTitle")}</h1>
+      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">
+        {t(locale, "apps.wordMatchTitle")}
+      </h1>
       <WordMatchGame />
     </AppShell>
   );

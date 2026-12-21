@@ -158,7 +158,7 @@ export function FlashCardsGame() {
             <p className="text-sm text-mmw-danger">{t("apps.progressSaveFailed")}</p>
           ) : null}
           <button
-            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+            className="min-h-11 rounded-md bg-mmw-accent px-4 py-2.5 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             onClick={handleShuffle}
             type="button"
           >
@@ -171,15 +171,17 @@ export function FlashCardsGame() {
             {t("apps.cardProgress")} {index + 1} / {total}
           </p>
           <button
-            className="flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-lg border border-mmw-border bg-mmw-surface px-6 py-10 text-center hover:bg-mmw-hover"
+            className="flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-lg border border-mmw-border bg-mmw-surface px-4 py-8 text-center hover:bg-mmw-hover sm:min-h-56 sm:px-6 sm:py-10"
             onClick={() => setFlipped((current) => !current)}
             type="button"
           >
-            <span className="text-4xl font-semibold tracking-tight sm:text-5xl">
+            <span className="break-words text-4xl font-semibold tracking-tight sm:text-5xl">
               {flipped ? answerText(card, direction) : promptText(card, direction)}
             </span>
             {flipped ? (
-              <span className="text-lg text-mmw-muted">{promptText(card, direction)}</span>
+              <span className="break-words text-lg text-mmw-muted">
+                {promptText(card, direction)}
+              </span>
             ) : null}
           </button>
           <p className="text-sm text-mmw-muted">{t("apps.flashCardsHint")}</p>
@@ -191,7 +193,7 @@ export function FlashCardsGame() {
           ) : null}
           <div className="flex flex-wrap gap-2">
             <button
-              className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-80"
+              className="min-h-11 min-w-0 flex-1 rounded-md bg-mmw-accent px-4 py-2.5 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-80 sm:flex-none"
               disabled={currentMark !== undefined}
               onClick={() => handleMark(true)}
               type="button"
@@ -199,7 +201,7 @@ export function FlashCardsGame() {
               {t("apps.knewIt")}
             </button>
             <button
-              className="rounded-md border border-mmw-border bg-mmw-surface px-4 py-2 text-sm font-medium text-mmw-fg hover:bg-mmw-hover disabled:opacity-80"
+              className="min-h-11 min-w-0 flex-1 rounded-md border border-mmw-border bg-mmw-surface px-4 py-2.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover disabled:opacity-80 sm:flex-none"
               disabled={currentMark !== undefined}
               onClick={() => handleMark(false)}
               type="button"
@@ -209,21 +211,21 @@ export function FlashCardsGame() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              className="rounded-md border border-mmw-border bg-mmw-surface px-4 py-2 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
+              className="min-h-11 rounded-md border border-mmw-border bg-mmw-surface px-4 py-2.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
               onClick={() => showCard((index - 1 + total) % total)}
               type="button"
             >
               {t("apps.previous")}
             </button>
             <button
-              className="rounded-md border border-mmw-border bg-mmw-surface px-4 py-2 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
+              className="min-h-11 rounded-md border border-mmw-border bg-mmw-surface px-4 py-2.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
               onClick={() => showCard((index + 1) % total)}
               type="button"
             >
               {t("apps.next")}
             </button>
             <button
-              className="rounded-md border border-mmw-border bg-mmw-surface px-4 py-2 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
+              className="min-h-11 rounded-md border border-mmw-border bg-mmw-surface px-4 py-2.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
               onClick={handleShuffle}
               type="button"
             >

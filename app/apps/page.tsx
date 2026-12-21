@@ -23,7 +23,7 @@ export default async function AppsPage() {
 
   return (
     <AppShell session={session}>
-      <h1 className="mb-3 text-3xl font-semibold">{t(locale, "apps.title")}</h1>
+      <h1 className="mb-3 text-2xl font-semibold sm:text-3xl">{t(locale, "apps.title")}</h1>
       <p className="mb-8 text-mmw-muted">{t(locale, "apps.intro")}</p>
       <ul className="grid gap-4 sm:grid-cols-2">
         {APP_CARDS.map((app) => (

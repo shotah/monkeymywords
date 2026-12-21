@@ -122,8 +122,10 @@ export function WordMatchGame() {
       <p className="text-sm">
         {t("apps.score")}: {score} / {answered}
       </p>
-      <div className="rounded-lg border border-mmw-border bg-mmw-surface p-6">
-        <p className="text-4xl font-semibold tracking-tight sm:text-5xl">{question.prompt}</p>
+      <div className="rounded-lg border border-mmw-border bg-mmw-surface p-4 sm:p-6">
+        <p className="break-words text-4xl font-semibold tracking-tight sm:text-5xl">
+          {question.prompt}
+        </p>
         <p className="mt-4 text-sm text-mmw-muted">{t("apps.chooseAnswer")}</p>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {question.choices.map((choice) => {
@@ -131,13 +133,13 @@ export function WordMatchGame() {
             const isCorrect = choice === question.answer;
             const isPicked = choice === picked;
             let className =
-              "rounded-md border border-mmw-border bg-mmw-input px-4 py-3 text-left text-lg font-medium text-mmw-fg hover:bg-mmw-hover disabled:opacity-80";
+              "min-h-11 w-full rounded-md border border-mmw-border bg-mmw-input px-4 py-3 text-left text-lg font-medium text-mmw-fg break-words hover:bg-mmw-hover disabled:opacity-80";
             if (answeredThis && isCorrect) {
               className =
-                "rounded-md border border-green-600 bg-green-600/15 px-4 py-3 text-left text-lg font-medium text-mmw-fg";
+                "min-h-11 w-full rounded-md border border-green-600 bg-green-600/15 px-4 py-3 text-left text-lg font-medium text-mmw-fg break-words";
             } else if (answeredThis && isPicked) {
               className =
-                "rounded-md border border-red-600 bg-red-600/15 px-4 py-3 text-left text-lg font-medium text-mmw-fg";
+                "min-h-11 w-full rounded-md border border-red-600 bg-red-600/15 px-4 py-3 text-left text-lg font-medium text-mmw-fg break-words";
             }
             return (
               <button
@@ -159,7 +161,7 @@ export function WordMatchGame() {
         ) : null}
         {picked !== null && !isLast ? (
           <button
-            className="mt-4 rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+            className="mt-4 min-h-11 rounded-md bg-mmw-accent px-4 py-2.5 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             onClick={handleNext}
             type="button"
           >
@@ -182,7 +184,7 @@ export function WordMatchGame() {
               <p className="text-sm text-mmw-danger">{t("apps.progressSaveFailed")}</p>
             ) : null}
             <button
-              className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+              className="min-h-11 rounded-md bg-mmw-accent px-4 py-2.5 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
               onClick={() => resetRound(direction)}
               type="button"
             >

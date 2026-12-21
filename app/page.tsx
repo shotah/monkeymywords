@@ -32,7 +32,7 @@ export default async function Home() {
           <p className="text-sm font-semibold uppercase tracking-wide text-mmw-accent-text">
             {t(locale, "home.eyebrow")}
           </p>
-          <h1 className="max-w-2xl text-4xl font-semibold leading-tight">
+          <h1 className="max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">
             {t(locale, "home.title")}
           </h1>
           <p className="max-w-2xl text-lg leading-8 text-mmw-fg/90">{t(locale, "home.intro")}</p>

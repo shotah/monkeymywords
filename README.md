@@ -4,6 +4,34 @@ Bilingual vocabulary practice (prototype) built with **[vinext](https://vinext.d
 
 Signed-in users can open two starter practice apps from `/apps`: flash cards (`/apps/flash-cards`) and word match (`/apps/word-match`), using a hardcoded Animals list. Direction can be Chinese → English or English → Chinese. A completed round is saved as learner progress. Own stats are at `/progress`. Teachers review owned groups at `/teacher/progress`.
 
+## Screenshots
+
+Local demo mobile captures (390×844 PNG) in different themes. Regenerate with `npm run screenshots` (Playwright; starts the local dev server if health is down; first run may need `npx playwright install chromium`).
+
+<img src="pages/screenshots/login.png" width="390" alt="Sign-in page with email and password fields, dark theme." />
+
+**Login** — dark theme
+
+<img src="pages/screenshots/admin-users.png" width="390" alt="Admin dashboard header and users list, light theme." />
+
+**Admin users** — light theme
+
+<img src="pages/screenshots/student-progress.png" width="390" alt="Student progress summary with practice stats, ocean theme." />
+
+**Student progress** — ocean theme
+
+<img src="pages/screenshots/teacher-progress.png" width="390" alt="Teacher group progress rollup for owned groups, warm-dark theme." />
+
+**Teacher progress** — warm-dark theme
+
+<img src="pages/screenshots/flash-cards.png" width="390" alt="Flash cards practice for the Animals deck, high-contrast light theme." />
+
+**Flash cards** — high-contrast light theme
+
+<img src="pages/screenshots/word-match.png" width="390" alt="Word match pairing game for the Animals deck, high-contrast dark theme." />
+
+**Word match** — high-contrast dark theme
+
 ## Docs
 
 | Document                                               | Contents                                                                   |
@@ -28,27 +56,28 @@ Signed-in users can open two starter practice apps from `/apps`: flash cards (`/
 
 ## Scripts
 
-| Command                        | Description                                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | Apply local D1 migrations + seed, then `vite dev`                                                       |
-| `npm run build`                | `vite build` (Worker + assets)                                                                          |
-| `npm run start`                | `vite preview`                                                                                          |
-| `npm run deploy`               | `vinext-cloudflare deploy`                                                                              |
-| `npm run db:migrate:local`     | `cf d1 migrations apply <id> --local`                                                                   |
-| `npm run db:seed:local`        | Idempotent local seed: super admin, demo users, Group A, Animals (does not wipe other local data)       |
-| `npm run check`                | Lint, a11y, fmt:check, typecheck, and test (same as CI before build)                                    |
-| `npm run db:seed:admin:remote` | Seed first admin in production D1 (CI / secrets; admin only)                                            |
-| `npm run secret`               | Print a new `BETTER_AUTH_SECRET` (does not write files)                                                 |
-| `npm run typecheck`            | `cf workers types` + `tsc --noEmit`                                                                     |
-| `npm run lint`                 | Oxlint (type-aware; warnings fail)                                                                      |
-| `npm run lint:fix`             | Oxlint with auto-fix (type-aware; warnings fail)                                                        |
-| `npm run a11y`                 | Markuplint on `app/`, `components/`, and `pages/` (warnings fail)                                       |
-| `npm run fmt`                  | Oxfmt (format in place)                                                                                 |
-| `npm run fmt:fix`              | Oxfmt (same as `fmt`)                                                                                   |
-| `npm run fmt:check`            | Oxfmt check only                                                                                        |
-| `npm run ncu`                  | Show newer dependency versions                                                                          |
-| `npm run ncu:update`           | Write latest versions to `package.json` and install                                                     |
-| `npm run test`                 | Vitest: access/auth policy, avatar policy, games, i18n parity, rate limits, API/access source contracts |
+| Command                        | Description                                                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | Apply local D1 migrations + seed, then `vite dev`                                                                                                          |
+| `npm run build`                | `vite build` (Worker + assets)                                                                                                                             |
+| `npm run start`                | `vite preview`                                                                                                                                             |
+| `npm run deploy`               | `vinext-cloudflare deploy`                                                                                                                                 |
+| `npm run db:migrate:local`     | `cf d1 migrations apply <id> --local`                                                                                                                      |
+| `npm run db:seed:local`        | Idempotent local seed: super admin, demo users, Group A, Animals (does not wipe other local data)                                                          |
+| `npm run check`                | Lint, a11y, fmt:check, typecheck, and test (same as CI before build)                                                                                       |
+| `npm run db:seed:admin:remote` | Seed first admin in production D1 (CI / secrets; admin only)                                                                                               |
+| `npm run secret`               | Print a new `BETTER_AUTH_SECRET` (does not write files)                                                                                                    |
+| `npm run typecheck`            | `cf workers types` + `tsc --noEmit`                                                                                                                        |
+| `npm run lint`                 | Oxlint (type-aware; warnings fail)                                                                                                                         |
+| `npm run lint:fix`             | Oxlint with auto-fix (type-aware; warnings fail)                                                                                                           |
+| `npm run a11y`                 | Markuplint on `app/`, `components/`, and `pages/` (warnings fail)                                                                                          |
+| `npm run fmt`                  | Oxfmt (format in place)                                                                                                                                    |
+| `npm run fmt:fix`              | Oxfmt (same as `fmt`)                                                                                                                                      |
+| `npm run fmt:check`            | Oxfmt check only                                                                                                                                           |
+| `npm run ncu`                  | Show newer dependency versions                                                                                                                             |
+| `npm run ncu:update`           | Write latest versions to `package.json` and install                                                                                                        |
+| `npm run test`                 | Vitest: access/auth policy, avatar policy, games, i18n parity, rate limits, API/access source contracts                                                    |
+| `npm run screenshots`          | Capture local UI screenshots into `pages/screenshots/` for this README and GitHub Pages (Playwright; first run may need `npx playwright install chromium`) |
 
 `npm install` runs `lefthook install` so pre-commit hooks format staged files with Oxfmt, lint them with Oxlint, and check markup accessibility with Markuplint.
 
@@ -91,7 +120,7 @@ All `/api/*` handlers apply per-IP, per-path rate limits (see [docs/architecture
 
 ## GitHub Pages (public showcase)
 
-The **live app** stays on Cloudflare at [https://monkeymywords.bldhosting.com](https://monkeymywords.bldhosting.com). Static marketing copy for prospects lives in [`pages/`](pages/) and deploys separately via [`.github/workflows/pages.yml`](.github/workflows/pages.yml). Pull requests run a sanity job on `pages/` only (no Pages deploy). After you enable **GitHub Pages** with **GitHub Actions** as the source, pushes to `main` publish only that folder—never the Worker app, `app/`, or `lib/`.
+The **live app** stays on Cloudflare at [https://monkeymywords.bldhosting.com](https://monkeymywords.bldhosting.com). Static marketing copy for prospects lives in [`pages/`](pages/) (including a bilingual screenshot gallery under `pages/screenshots/`) and deploys separately via [`.github/workflows/pages.yml`](.github/workflows/pages.yml). Pull requests run a sanity job on `pages/` only (no Pages deploy). After you enable **GitHub Pages** with **GitHub Actions** as the source, pushes to `main` publish only that folder—never the Worker app, `app/`, or `lib/`.
 
 Expected site URL: [https://shotah.github.io/monkeymywords/](https://shotah.github.io/monkeymywords/). The repository can stay private; the published Pages site is **public**. Hosting Pages from a private repo requires a [GitHub plan](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) that includes it.
 

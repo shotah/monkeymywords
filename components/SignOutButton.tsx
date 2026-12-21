@@ -11,7 +11,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="rounded-md border border-mmw-border bg-mmw-surface px-3 py-1.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
+      className="inline-flex min-h-11 items-center rounded-md border border-mmw-border bg-mmw-surface px-3 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
       onClick={async () => {
         await authClient.signOut();
         router.push("/");

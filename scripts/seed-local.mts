@@ -18,26 +18,12 @@ import {
   studentCategories,
   user,
 } from "../lib/db/schema";
+import { LOCAL_DEMO_ACCOUNTS } from "./lib/local-demo-accounts";
 import { createSeedAuth, ensureAdminUser } from "./lib/seed-auth";
 import { parseDevVarsFile, requireAuthSeedFromRecord } from "./lib/seed-config";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const d1Dir = path.join(root, ".cloudflare", "state", "v3", "d1", "miniflare-D1DatabaseObject");
-
-const DEMO = {
-  teacher: {
-    email: "fiona.g@example.net",
-    password: "MonkeyTeacher123!",
-    name: "Fiona Teacher",
-    role: "teacher" as const,
-  },
-  student: {
-    email: "nina.v@example.com",
-    password: "MonkeyStudent123!",
-    name: "Nina Student",
-    role: "student" as const,
-  },
-};
 
 function resolveSqlitePath(): string {
   const marker = path.join(root, ".cloudflare", "d1-sqlite-basename");
@@ -70,7 +56,7 @@ async function main() {
   const db = new Database(sqlitePath);
   const drizzleDb = drizzle(db, { schema });
 
-  async function ensureUser(spec: (typeof DEMO)[keyof typeof DEMO]) {
+  async function ensureUser(spec: (typeof LOCAL_DEMO_ACCOUNTS)[keyof typeof LOCAL_DEMO_ACCOUNTS]) {
     const existing = drizzleDb
       .select({ id: user.id })
       .from(user)
@@ -91,8 +77,8 @@ async function main() {
 
   await ensureAdminUser(auth, drizzleDb, seedAdmin);
 
-  const teacherId = await ensureUser(DEMO.teacher);
-  const studentId = await ensureUser(DEMO.student);
+  const teacherId = await ensureUser(LOCAL_DEMO_ACCOUNTS.teacher);
+  const studentId = await ensureUser(LOCAL_DEMO_ACCOUNTS.student);
 
   const groupName = "Group A";
   const existingGroup = drizzleDb

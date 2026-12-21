@@ -6,7 +6,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { getThemeDefinition, THEMES, type AppTheme } from "@/lib/themes";
 
 const triggerClass =
-  "flex h-9 w-9 items-center justify-center rounded-md border border-mmw-border bg-mmw-surface hover:bg-mmw-hover";
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-mmw-border bg-mmw-surface hover:bg-mmw-hover";
 
 function ThemeSplitCircle({
   background,
@@ -48,7 +48,7 @@ function ThemeOption({
       aria-checked={selected}
       aria-label={label}
       title={label}
-      className={`rounded-md p-1.5 hover:bg-mmw-hover ${
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 hover:bg-mmw-hover ${
         selected ? "ring-2 ring-mmw-accent ring-offset-2 ring-offset-mmw-bg" : ""
       }`}
       onClick={() => onSelect(themeId)}
@@ -101,7 +101,7 @@ export function ThemePicker() {
       {open ? (
         <div
           id={listId}
-          className="absolute right-0 top-full z-50 mt-2 flex flex-wrap gap-1 rounded-lg border border-mmw-border bg-mmw-surface p-2 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 flex max-w-[min(100vw-2rem,20rem)] flex-wrap gap-1 rounded-lg border border-mmw-border bg-mmw-surface p-2 shadow-lg"
           role="menu"
           aria-label={t("common.themePickerLabel")}
         >

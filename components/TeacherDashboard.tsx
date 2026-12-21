@@ -163,7 +163,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
         <h2 className="mb-2 text-lg font-semibold">{t("teacher.ownProgressHeading")}</h2>
         <p className="mb-4 text-sm text-mmw-muted">{t("teacher.ownProgressBody")}</p>
         <Link
-          className="inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:w-fit"
           href="/progress"
         >
           {t("teacher.ownProgressLink")}
@@ -174,7 +174,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
         <h2 className="mb-2 text-lg font-semibold">{t("teacher.groupReviewHeading")}</h2>
         <p className="mb-4 text-sm text-mmw-muted">{t("teacher.groupReviewBody")}</p>
         <Link
-          className="inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:w-fit"
           href="/teacher/progress"
         >
           {t("teacher.groupReviewLink")}
@@ -188,7 +188,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
           onChanged={(image) => setSelfImage(image)}
           user={{ id: teacher.id, name: teacher.name, image: selfImage }}
         />
-        <p className="mt-2 font-medium">{teacher.name}</p>
+        <p className="mt-2 break-words font-medium">{teacher.name}</p>
       </section>
 
       <section className="space-y-3">
@@ -202,8 +202,8 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
                 className="rounded-lg border border-mmw-border bg-mmw-surface p-4 text-sm"
                 key={g.id}
               >
-                <p className="font-semibold">{g.name}</p>
-                <p className="mt-1 text-mmw-muted">
+                <p className="break-words font-semibold">{g.name}</p>
+                <p className="mt-1 break-words text-mmw-muted">
                   {t("common.keywords")}: {g.keywords.join(", ") || "—"}
                 </p>
                 <div className="mt-2">
@@ -226,8 +226,9 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
                               image: student.image,
                             }}
                           />
-                          <span>
-                            {student.name} <span className="text-mmw-muted">({student.email})</span>
+                          <span className="min-w-0 break-words">
+                            {student.name}{" "}
+                            <span className="break-all text-mmw-muted">({student.email})</span>
                           </span>
                           <button
                             className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
@@ -257,7 +258,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
         ) : null}
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAddStudent(e)}>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg sm:col-span-2"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg sm:col-span-2"
             onChange={(e) => setAddGroupId(e.target.value)}
             required
             value={addGroupId}
@@ -270,26 +271,26 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
             ))}
           </select>
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg sm:col-span-2"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg sm:col-span-2"
             onChange={(e) => setStudentUserId(e.target.value)}
             placeholder={t("teacher.studentUserId")}
             value={studentUserId}
           />
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setStudentName(e.target.value)}
             placeholder={t("common.name")}
             value={studentName}
           />
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setStudentEmail(e.target.value)}
             placeholder={t("common.email")}
             type="email"
             value={studentEmail}
           />
           <button
-            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:col-span-2"
+            className="min-h-11 w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:col-span-2"
             type="submit"
           >
             {t("teacher.addStudentSubmit")}
@@ -301,7 +302,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
         <h2 className="mb-4 text-lg font-semibold">{t("teacher.assignCategoryHeading")}</h2>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAssignCategory(e)}>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setAssignStudentId(e.target.value)}
             required
             value={assignStudentId}
@@ -314,7 +315,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
             ))}
           </select>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setAssignCategoryId(e.target.value)}
             required
             value={assignCategoryId}
@@ -327,7 +328,7 @@ export function TeacherDashboard({ teacher }: { teacher: AvatarUser }) {
             ))}
           </select>
           <button
-            className="rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
+            className="min-h-11 w-full rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
             type="submit"
           >
             {t("teacher.assignCategorySubmit")}

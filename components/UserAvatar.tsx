@@ -113,11 +113,11 @@ export function UserAvatar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {circle}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <label
-          className="cursor-pointer text-xs font-medium text-mmw-accent-text hover:underline disabled:opacity-50"
+          className="inline-block cursor-pointer py-1 text-xs font-medium text-mmw-accent-text hover:underline disabled:opacity-50"
           htmlFor={inputId}
         >
           {busy ? t("common.loading") : t("common.uploadPhoto")}
@@ -137,7 +137,7 @@ export function UserAvatar({
         />
         {showPhoto ? (
           <button
-            className="text-xs font-medium text-mmw-muted hover:text-red-700 hover:underline disabled:opacity-50 dark:hover:text-red-400"
+            className="inline-block py-1 text-xs font-medium text-mmw-muted hover:text-red-700 hover:underline disabled:opacity-50 dark:hover:text-red-400"
             disabled={busy}
             onClick={() => void onRemove()}
             type="button"

@@ -63,7 +63,7 @@ export function StudentDashboard() {
         <h2 className="mb-2 text-lg font-semibold">{t("student.progressHeading")}</h2>
         <p className="mb-4 text-sm text-mmw-muted">{t("student.progressBody")}</p>
         <Link
-          className="inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:w-fit"
           href="/progress"
         >
           {t("student.progressLink")}
@@ -80,9 +80,9 @@ export function StudentDashboard() {
               image: data.student.image,
             }}
           />
-          <p>
+          <p className="min-w-0 break-words">
             <span className="font-medium">{data.student.name}</span>
-            <span className="text-mmw-muted"> — {data.student.email}</span>
+            <span className="break-all text-mmw-muted"> — {data.student.email}</span>
           </p>
         </div>
       </section>
@@ -98,8 +98,8 @@ export function StudentDashboard() {
                 className="rounded-lg border border-mmw-border bg-mmw-surface p-4 text-sm"
                 key={g.id}
               >
-                <p className="font-semibold">{g.name}</p>
-                <p className="mt-1 text-mmw-muted">
+                <p className="break-words font-semibold">{g.name}</p>
+                <p className="mt-1 break-words text-mmw-muted">
                   {t("common.keywords")}: {g.keywords.join(", ") || "—"}
                 </p>
               </li>

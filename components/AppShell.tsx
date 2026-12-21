@@ -21,13 +21,13 @@ export async function AppShell({
   return (
     <div className="min-h-screen bg-mmw-bg text-mmw-fg">
       <header className="border-b border-mmw-border bg-mmw-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
           <Link className="text-lg font-semibold tracking-tight" href={homeHref}>
             {t(locale, "common.appName")}
           </Link>
-          <nav className="flex flex-wrap items-center gap-2">
+          <nav className="flex min-w-0 flex-wrap items-center gap-2">
             <Link
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
               href={homeHref}
             >
               {t(locale, "common.home")}
@@ -37,19 +37,19 @@ export async function AppShell({
                 {session.mustChangePassword ? null : (
                   <>
                     <Link
-                      className="rounded-md px-3 py-1.5 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
+                      className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
                       href={dashboardPathForRole(session.role)}
                     >
                       {t(locale, "common.dashboard")}
                     </Link>
                     <Link
-                      className="rounded-md px-3 py-1.5 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
+                      className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
                       href="/apps"
                     >
                       {t(locale, "apps.nav")}
                     </Link>
                     <Link
-                      className="rounded-md px-3 py-1.5 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
+                      className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-mmw-fg/85 hover:bg-mmw-hover"
                       href="/progress"
                     >
                       {t(locale, "common.progress")}
@@ -73,7 +73,7 @@ export async function AppShell({
               </>
             ) : (
               <Link
-                className="rounded-md bg-mmw-accent px-3 py-1.5 text-sm font-medium text-mmw-accent-fg hover:bg-mmw-accent-hover"
+                className="inline-flex min-h-11 items-center rounded-md bg-mmw-accent px-3 text-sm font-medium text-mmw-accent-fg hover:bg-mmw-accent-hover"
                 href="/login"
               >
                 {t(locale, "common.login")}
@@ -84,7 +84,7 @@ export async function AppShell({
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );
 }

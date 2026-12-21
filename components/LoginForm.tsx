@@ -56,7 +56,7 @@ export function LoginForm() {
         </label>
         <input
           autoComplete="email"
-          className="w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+          className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
           id={emailId}
           name="email"
           onChange={(e) => setEmail(e.target.value)}
@@ -71,7 +71,7 @@ export function LoginForm() {
         </label>
         <input
           autoComplete="current-password"
-          className="w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+          className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
           id={passwordId}
           name="password"
           onChange={(e) => setPassword(e.target.value)}
@@ -86,7 +86,7 @@ export function LoginForm() {
         </p>
       ) : null}
       <button
-        className="w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-60"
+        className="min-h-11 w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-60"
         disabled={pending}
         type="submit"
       >

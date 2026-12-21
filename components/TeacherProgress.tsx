@@ -83,7 +83,7 @@ export function TeacherProgressRollup() {
               <p className="mt-1 text-mmw-muted">
                 {t("teacher.learnerCount")}: {group.learnerCount}
               </p>
-              <p className="mt-1 text-mmw-muted">
+              <p className="mt-1 break-words text-mmw-muted">
                 {t("teacher.lastActivity")}:{" "}
                 {formatFinishedAt(group.lastFinishedAt, locale, t("teacher.noActivity"))}
               </p>
@@ -168,15 +168,16 @@ export function TeacherGroupProgressView({ groupId }: { groupId: string }) {
                       image: learner.image,
                     }}
                   />
-                  <span>
-                    {learner.name} <span className="text-mmw-muted">({learner.email})</span>
+                  <span className="min-w-0 break-words">
+                    {learner.name}{" "}
+                    <span className="break-all text-mmw-muted">({learner.email})</span>
                   </span>
                   <span className="text-mmw-muted">{roleLabel(learner.role, t)}</span>
                 </div>
-                <p className="mt-2 text-mmw-muted">
+                <p className="mt-2 break-words text-mmw-muted">
                   {t("teacher.attempts")}: {learner.attemptCount}
                 </p>
-                <p className="mt-1 text-mmw-muted">
+                <p className="mt-1 break-words text-mmw-muted">
                   {t("teacher.lastActivity")}:{" "}
                   {formatFinishedAt(learner.lastFinishedAt, locale, t("teacher.noActivity"))}
                 </p>

@@ -19,7 +19,12 @@ type UserRow = {
   image: string | null;
 };
 
-type GroupMember = { id: string; name: string; email: string; image: string | null };
+type GroupMember = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+};
 
 type GroupRow = {
   id: string;
@@ -219,7 +224,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
   async function onDeleteUser(userId: string) {
     if (!window.confirm(t("admin.confirmDeleteUser"))) return;
     setMessage(null);
-    const res = await fetchJson(`/api/admin/users/${userId}`, { method: "DELETE" });
+    const res = await fetchJson(`/api/admin/users/${userId}`, {
+      method: "DELETE",
+    });
     if (res.error) setMessage(res.error);
     else void loadAll();
   }
@@ -227,7 +234,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
   async function onDeleteGroup(groupId: string) {
     if (!window.confirm(t("admin.confirmDeleteGroup"))) return;
     setMessage(null);
-    const res = await fetchJson(`/api/admin/groups/${groupId}`, { method: "DELETE" });
+    const res = await fetchJson(`/api/admin/groups/${groupId}`, {
+      method: "DELETE",
+    });
     if (res.error) setMessage(res.error);
     else void loadAll();
   }
@@ -235,7 +244,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
   async function onDeleteCategory(categoryId: string) {
     if (!window.confirm(t("admin.confirmDeleteCategory"))) return;
     setMessage(null);
-    const res = await fetchJson(`/api/admin/categories/${categoryId}`, { method: "DELETE" });
+    const res = await fetchJson(`/api/admin/categories/${categoryId}`, {
+      method: "DELETE",
+    });
     if (res.error) setMessage(res.error);
     else void loadAll();
   }
@@ -287,7 +298,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
       </p>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t("admin.usersHeading")}</h2>
+        <h2 className="text-xl font-semibold" data-screenshot="admin-users">
+          {t("admin.usersHeading")}
+        </h2>
         {users.length === 0 ? (
           <p className="text-sm text-mmw-muted">{t("common.noData")}</p>
         ) : (
@@ -297,14 +310,17 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
               const isSelf = u.id === currentUserId;
               const isSuperAdmin = Boolean(u.superAdmin);
               return (
-                <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" key={u.id}>
+                <li
+                  className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+                  key={u.id}
+                >
                   <UserAvatar
                     canUpload
                     onChanged={(image) => onUserImageChanged(u.id, image)}
                     user={{ id: u.id, name: u.name, image: u.image }}
                   />
-                  <span className="font-medium">{u.name}</span>
-                  <span className="text-mmw-muted">{u.email}</span>
+                  <span className="min-w-0 break-words font-medium">{u.name}</span>
+                  <span className="min-w-0 break-all text-mmw-muted">{u.email}</span>
                   <span className="text-mmw-muted">{u.role ?? "—"}</span>
                   {isSuperAdmin ? (
                     <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-950 dark:bg-amber-950 dark:text-amber-200">
@@ -357,7 +373,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         )}
       </section>
 
-      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5">
+      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-4 sm:p-5">
         <h2 className="mb-4 text-lg font-semibold">{t("admin.createUserHeading")}</h2>
         {generatedPassword ? (
           <div className="mb-4">
@@ -366,14 +382,14 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         ) : null}
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onCreateUser(e)}>
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setUserName(e.target.value)}
             placeholder={t("common.name")}
             required
             value={userName}
           />
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setUserEmail(e.target.value)}
             placeholder={t("common.email")}
             required
@@ -381,7 +397,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             value={userEmail}
           />
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setUserRole(e.target.value as "admin" | "teacher" | "student")}
             value={userRole}
           >
@@ -390,7 +406,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             <option value="student">{t("common.roleStudent")}</option>
           </select>
           <button
-            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:col-span-2"
+            className="min-h-11 w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:col-span-2"
             type="submit"
           >
             {t("admin.createUserSubmit")}
@@ -409,8 +425,8 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
                 className="rounded-lg border border-mmw-border bg-mmw-surface p-4 text-sm"
                 key={g.id}
               >
-                <p className="font-semibold">{g.name}</p>
-                <p className="mt-1 text-mmw-muted">
+                <p className="break-words font-semibold">{g.name}</p>
+                <p className="mt-1 break-words text-mmw-muted">
                   {t("common.keywords")}: {g.keywords.join(", ") || "—"}
                 </p>
                 <div className="mt-2">
@@ -433,8 +449,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
                               image: teacher.image,
                             }}
                           />
-                          <span>
-                            {teacher.name} <span className="text-mmw-muted">({teacher.email})</span>
+                          <span className="min-w-0 break-words">
+                            {teacher.name}{" "}
+                            <span className="break-all text-mmw-muted">({teacher.email})</span>
                           </span>
                           <Link
                             className="text-sm font-medium text-mmw-accent-text hover:underline"
@@ -467,8 +484,9 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
                               image: student.image,
                             }}
                           />
-                          <span>
-                            {student.name} <span className="text-mmw-muted">({student.email})</span>
+                          <span className="min-w-0 break-words">
+                            {student.name}{" "}
+                            <span className="break-all text-mmw-muted">({student.email})</span>
                           </span>
                           <Link
                             className="text-sm font-medium text-mmw-accent-text hover:underline"
@@ -505,20 +523,20 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         <h2 className="mb-4 text-lg font-semibold">{t("admin.createGroupHeading")}</h2>
         <form className="grid gap-3" onSubmit={(e) => void onCreateGroup(e)}>
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setGroupName(e.target.value)}
             placeholder={t("admin.groupName")}
             required
             value={groupName}
           />
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setGroupKeywords(e.target.value)}
             placeholder={t("common.keywordsHint")}
             value={groupKeywords}
           />
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setGroupTeacherId(e.target.value)}
             value={groupTeacherId}
           >
@@ -530,7 +548,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <button
-            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+            className="min-h-11 w-full rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             type="submit"
           >
             {t("admin.createGroupSubmit")}
@@ -542,7 +560,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         <h2 className="mb-4 text-lg font-semibold">{t("admin.assignTeacherHeading")}</h2>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAssignTeacher(e)}>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setAssignGroupId(e.target.value)}
             required
             value={assignGroupId}
@@ -555,7 +573,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setAssignTeacherId(e.target.value)}
             required
             value={assignTeacherId}
@@ -568,7 +586,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <button
-            className="rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
+            className="min-h-11 w-full rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
             type="submit"
           >
             {t("common.assign")}
@@ -580,7 +598,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         <h2 className="mb-4 text-lg font-semibold">{t("admin.addLearnerHeading")}</h2>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAddLearner(e)}>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setLearnerGroupId(e.target.value)}
             required
             value={learnerGroupId}
@@ -593,7 +611,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setLearnerUserId(e.target.value)}
             required
             value={learnerUserId}
@@ -606,7 +624,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <button
-            className="rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
+            className="min-h-11 w-full rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
             type="submit"
           >
             {t("admin.addLearnerSubmit")}
@@ -618,7 +636,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         <h2 className="mb-4 text-lg font-semibold">{t("admin.setKeywordsHeading")}</h2>
         <form className="grid gap-3" onSubmit={(e) => void onSetKeywords(e)}>
           <select
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => {
               setKeywordGroupId(e.target.value);
               const g = groups.find((x) => x.id === e.target.value);
@@ -635,13 +653,13 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <input
-            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="w-full min-w-0 max-w-full rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setKeywordText(e.target.value)}
             placeholder={t("common.keywordsHint")}
             value={keywordText}
           />
           <button
-            className="rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90"
+            className="min-h-11 w-full rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90"
             type="submit"
           >
             {t("common.save")}
@@ -675,14 +693,14 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         <h2 className="mb-4 text-lg font-semibold">{t("admin.createCategoryHeading")}</h2>
         <form className="flex flex-wrap gap-3" onSubmit={(e) => void onCreateCategory(e)}>
           <input
-            className="min-w-[12rem] flex-1 rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            className="min-w-0 w-full max-w-full flex-1 rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
             onChange={(e) => setCategoryName(e.target.value)}
             placeholder={t("admin.categoryName")}
             required
             value={categoryName}
           />
           <button
-            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+            className="min-h-11 rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             type="submit"
           >
             {t("admin.createCategorySubmit")}

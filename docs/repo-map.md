@@ -39,7 +39,8 @@ Start here to avoid wandering the tree. This is the MonkeyMyWords repo.
 ├── translations/             en/, zh/ section JSON + index.ts
 ├── migrations/               D1 SQL (ordered)
 ├── pages/                    Static GitHub Pages showcase (public marketing site)
-├── scripts/                  Local migrate/seed, remote admin seed, review diff dump
+│   └── screenshots/          UI PNG captures (README + Pages gallery; `npm run screenshots`)
+├── scripts/                  Local migrate/seed, remote admin seed, screenshots, review diff dump
 ├── tests/                    Vitest unit tests
 ├── .github/workflows/        deploy.yml (Cloudflare), pages.yml (GitHub Pages)
 ├── cloudflare.config.ts      Worker, D1, R2 AVATARS, secrets bindings
@@ -82,6 +83,7 @@ Start here to avoid wandering the tree. This is the MonkeyMyWords repo.
 | Review working-tree diffs                       | `scripts/review-diff.mjs`, `.cursor/skills/review-diff/SKILL.md`                                                                                      |
 | CI / production seed                            | `.github/workflows/deploy.yml`, `scripts/seed-admin-remote.mts`                                                                                       |
 | Public marketing site (GitHub Pages)            | `pages/`, `.github/workflows/pages.yml`                                                                                                               |
+| Screenshots for README / Pages gallery          | `scripts/screenshots.mts`, `scripts/lib/screenshot-catalog.ts`, `pages/screenshots/`                                                                  |
 | D1 tables                                       | `migrations/*.sql`                                                                                                                                    |
 | D1 queries (app / lib)                          | `lib/db.ts` (`getDb()`), `lib/db/schema.ts`                                                                                                           |
 
@@ -180,6 +182,7 @@ Shared chrome: `components/AppShell.tsx` (nav, theme, language, view-only header
 | Local D1 id bootstrap  | `scripts/ensure-local-d1-id.mjs`, `scripts/resolve-local-d1-id.mjs`                      |
 | Shared seed helpers    | `scripts/lib/seed-auth.ts`, `seed-config.ts`, `remote-d1.ts` (Drizzle local / remote D1) |
 | Review dump            | `scripts/review-diff.mjs`                                                                |
+| `screenshots`          | `scripts/screenshots.mts` (Playwright; writes `pages/screenshots/` from catalog)         |
 
 ## Config and tooling
 
@@ -213,6 +216,7 @@ Shared chrome: `components/AppShell.tsx` (nav, theme, language, view-only header
 | `tests/games.test.ts`                      | Starter deck, direction, shuffle, match rounds                                                |
 | `tests/progress.test.ts`                   | Attempt validation, pass rules, summary math                                                  |
 | `tests/rate-limit.test.ts`                 | Windowed API rate-limit decision logic                                                        |
+| `tests/screenshot-catalog.test.ts`         | Screenshot catalog ids, themes, output paths under `pages/screenshots/`                       |
 
 ## Translations
 
@@ -248,6 +252,7 @@ npm run db:migrate:local
 npm run db:seed:local
 npm run db:seed:admin:remote   # production admin only (needs Cloudflare env)
 npm run secret                 # print a new BETTER_AUTH_SECRET
+npm run screenshots            # Playwright UI captures into pages/screenshots/
 ```
 
 ## Do not touch / generated
