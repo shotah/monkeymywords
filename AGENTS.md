@@ -77,6 +77,7 @@ In place:
 - Bilingual UI (`zh` default, `en`), theme catalog with split-circle picker (default dark)
 - Account controls: change password, admin ban/unban, last active admin protection
 - GitHub Actions: lint, fmt:check, typecheck, test, audit, dry-run deploy on PRs; migrate, admin seed, deploy on `main`
+- Public GitHub Pages showcase in `pages/` (`.github/workflows/pages.yml`); live app remains on Cloudflare
 - `README.md`, `SECURITY.md`, and `docs/design.md`, `docs/architecture.md`, `docs/repo-map.md`
 
 Not started (see `docs/design.md`):
@@ -95,6 +96,8 @@ npm run lint:fix
 npm run fmt
 npm run fmt:fix
 npm run fmt:check
+npm run ncu
+npm run ncu:update
 npm run typecheck
 npm test
 npm run deploy

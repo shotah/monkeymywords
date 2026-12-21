@@ -43,7 +43,7 @@ function serializeParam(value: unknown): string | number | boolean | null {
   }
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "bigint") return value.toString();
-  return String(value);
+  return JSON.stringify(value) ?? "null";
 }
 
 class RemoteD1PreparedStatement {

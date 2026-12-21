@@ -123,12 +123,14 @@ Required seed/auth variables (same names locally and in CI):
 
 ## Deploy (GitHub Actions)
 
+### Cloudflare Worker (app)
+
 Workflow: `.github/workflows/deploy.yml`
 
 **Every PR and push to `main`:**
 
 - `npm ci`, `npm audit --omit=dev --audit-level=high`
-- `npm run lint` (Oxlint + ESLint), `npm run fmt:check`, `npm run typecheck`, `npm test`
+- `npm run lint` (Oxlint, type-aware, warnings fail), `npm run fmt:check`, `npm run typecheck`, `npm test`
 - `npx cf build` (production D1 id on `main` push only)
 - `npx cf deploy --prebuilt --dry-run` (no Cloudflare credentials)
 
@@ -139,6 +141,10 @@ Workflow: `.github/workflows/deploy.yml`
 3. `npx cf deploy --prebuilt` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 
 Telemetry disabled in CI: `CF_SEND_TELEMETRY=false`.
+
+### GitHub Pages (static showcase)
+
+Workflow: `.github/workflows/pages.yml` (separate from the Cloudflare deploy). Triggers on push to `main` and `workflow_dispatch`; it does not run on pull requests. The job uploads only the `pages/` directory (HTML/CSS/JS marketing site) to GitHub Pages. The vinext Worker app is not built or published to Pages. Expected public URL when enabled: `https://shotah.github.io/monkeymywords/`.
 
 **Local git hooks (not CI):** `lefthook.yml` runs Oxfmt then Oxlint on staged files at pre-commit. `npm install` installs hooks via the `prepare` script.
 

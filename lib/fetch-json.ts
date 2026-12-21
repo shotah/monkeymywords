@@ -3,13 +3,14 @@ export async function fetchJson<T>(
   init?: RequestInit,
 ): Promise<{ data?: T; error?: string; status: number }> {
   const hasBody = init?.body !== undefined && init?.body !== null;
+  const headers = new Headers(init?.headers);
+  if (hasBody && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   const res = await fetch(input, {
     credentials: "include",
     ...init,
-    headers: {
-      ...(hasBody ? { "Content-Type": "application/json" } : {}),
-      ...init?.headers,
-    },
+    headers,
   });
   let body: unknown;
   try {

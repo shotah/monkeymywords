@@ -101,9 +101,9 @@ export function WordMatchGame() {
           })}
         </div>
         {picked !== null ? (
-          <p className="mt-4 text-sm font-medium" role="status">
+          <output className="mt-4 block text-sm font-medium">
             {picked === question.answer ? t("apps.correct") : t("apps.incorrect")}
-          </p>
+          </output>
         ) : null}
         {picked !== null && !isLast ? (
           <button

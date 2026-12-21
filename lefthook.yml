@@ -9,4 +9,4 @@ pre-commit:
       stage_fixed: true
     - name: oxlint
       glob: "{*.{js,mjs,cjs,ts,mts,cts,tsx,jsx},**/*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}}"
-      run: npx oxlint --no-error-on-unmatched-pattern {staged_files}
+      run: npx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}

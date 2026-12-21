@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="MonkeyMyWords 帮助学校用关键词标记学生小组、分配教师，并为学习者提供词汇练习。"
+    />
+    <title>MonkeyMyWords — 与班级一起学单词</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skipToContent">跳到正文</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./" data-i18n="brand">MonkeyMyWords</a>
+        <div class="header-actions">
+          <button type="button" class="lang-toggle" id="lang-toggle" data-i18n="langToggle">
+            English
+          </button>
+          <a
+            class="btn btn-primary header-cta"
+            data-live-login
+            href="https://monkeymywords.bldhosting.com/login"
+            data-i18n="headerLogin"
+            >前往登录</a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow" data-i18n="eyebrow">语言学习</p>
+        <h1 id="hero-title" data-i18n="heroTitle">与班级一起学单词</h1>
+        <p class="hero-lead" data-i18n="heroIntro">
+          MonkeyMyWords 帮助学校用关键词标记学生小组、分配教师，并为每位学习者设置合适的词汇分类。
+        </p>
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary"
+            data-live-app
+            href="https://monkeymywords.bldhosting.com"
+            data-i18n="heroCtaPrimary"
+            >打开应用</a
+          >
+          <a
+            class="btn btn-secondary"
+            data-live-login
+            href="https://monkeymywords.bldhosting.com/login"
+            data-i18n="heroCtaSecondary"
+            >登录</a
+          >
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="audience-title">
+        <h2 id="audience-title" data-i18n="audienceTitle">面向学校与班级</h2>
+        <p class="section-intro" data-i18n="audienceIntro">
+          为需要把名单、教师和词汇安排理清楚的学校而设计。教师专注自己的小组，学生只看到自己被分配的内容。
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <h3 data-i18n="audienceCard1Title">按班级组织</h3>
+            <p data-i18n="audienceCard1Body">
+              用名称和关键词区分小组，方便在多人协作时快速找到对应班级。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="audienceCard2Title">教职工开通账号</h3>
+            <p data-i18n="audienceCard2Body">
+              不开放公众注册。管理员和教师为学生创建账号，安全可控。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="audienceCard3Title">角色工作台</h3>
+            <p data-i18n="audienceCard3Body">
+              登录后进入与角色匹配的管理界面，从安排小组到开始练习，路径清晰。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="roles-title">
+        <h2 id="roles-title" data-i18n="rolesTitle">清晰角色</h2>
+        <p class="section-intro" data-i18n="rolesIntro">
+          管理员、教师、学生各司其职，权限边界明确。
+        </p>
+        <ul class="role-list">
+          <li>
+            <strong data-i18n="roleAdmin">管理员</strong>
+            <span data-i18n="roleAdminBody"
+              >管理用户与整体结构，创建小组、关键词与全局分类，并为小组指定教师。</span
+            >
+          </li>
+          <li>
+            <strong data-i18n="roleTeacher">教师</strong>
+            <span data-i18n="roleTeacherBody"
+              >在自己负责的小组中添加学生、分配分类，并带领班级开始练习。</span
+            >
+          </li>
+          <li>
+            <strong data-i18n="roleStudent">学生</strong>
+            <span data-i18n="roleStudentBody"
+              >查看自己被分配的小组与分类，在授权范围内使用练习应用。</span
+            >
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="groups-title">
+        <h2 id="groups-title" data-i18n="groupsTitle">关键词小组</h2>
+        <p class="section-intro" data-i18n="groupsIntro">
+          用 group a、grade 5 等标签标记班级，方便教师找到对应名单；每位学生可带有适合的词汇分类。
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <h3 data-i18n="groupsCard1Title">小组与关键词</h3>
+            <p data-i18n="groupsCard1Body">小组有显示名称和一组规范化关键词，便于搜索与协作。</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="groupsCard2Title">指定教师</h3>
+            <p data-i18n="groupsCard2Body">
+              每个小组由一名教师负责，学生通过小组关系与教师的工作流相连。
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="groupsCard3Title">分类标签</h3>
+            <p data-i18n="groupsCard3Body">
+              全局分类（例如 Animals）由教职工分配给学生，为后续练习打下基础。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="practice-title">
+        <h2 id="practice-title" data-i18n="practiceTitle">入门练习应用</h2>
+        <p class="section-intro" data-i18n="practiceIntro">
+          登录后可从练习中心打开闪卡与单词配对两款入门应用，使用内置 Animals
+          词表；方向可选中文→英文或英文→中文。
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <h3 data-i18n="practiceCard1Title">闪卡</h3>
+            <p data-i18n="practiceCard1Body">翻卡记忆，在两种语言方向之间切换，适合快速复习。</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="practiceCard2Title">单词配对</h3>
+            <p data-i18n="practiceCard2Body">将中文与英文配对，在互动中巩固词汇。</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="practiceCard3Title">双语词表</h3>
+            <p data-i18n="practiceCard3Body">
+              当前版本使用固定的 Animals 列表，无需教师先行录入即可体验。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="bilingual-title">
+        <h2 id="bilingual-title" data-i18n="bilingualTitle">中英双语</h2>
+        <p class="section-intro" data-i18n="bilingualIntro">
+          随时切换语言，界面在两种语言下都清晰易读。
+        </p>
+        <article class="card">
+          <p data-i18n="bilingualBody">
+            默认中文，可一键切换到英文；产品文案与导航在两种语言间保持一致。
+          </p>
+        </article>
+      </section>
+
+      <section class="section cta-panel" aria-labelledby="cta-title">
+        <h2 id="cta-title" data-i18n="ctaTitle">准备好试试了吗？</h2>
+        <p data-i18n="ctaBody">
+          应用托管在 Cloudflare 上。使用学校提供的账号登录，开始安排班级或进入练习。
+        </p>
+        <a
+          class="btn btn-primary"
+          data-live-app
+          href="https://monkeymywords.bldhosting.com"
+          data-i18n="ctaButton"
+          >前往 MonkeyMyWords</a
+        >
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>
+        <span data-i18n="footerNote">本页为公开介绍站点；</span>
+        <a data-live-app href="https://monkeymywords.bldhosting.com" data-i18n="footerLive"
+          >在线应用</a
+        >
+        <span data-i18n="footerSuffix">需要学校开通的账号。</span>
+      </p>
+    </footer>
+  </body>
+</html>

@@ -37,11 +37,13 @@ Signed-in users can open two starter practice apps from `/apps`: flash cards (`/
 | `npm run db:seed:admin:remote` | Seed first admin in production D1 (CI / secrets; admin only) |
 | `npm run secret`               | Print a new `BETTER_AUTH_SECRET` (does not write files)      |
 | `npm run typecheck`            | `cf workers types` + `tsc --noEmit`                          |
-| `npm run lint`                 | Oxlint + ESLint                                              |
-| `npm run lint:fix`             | Oxlint + ESLint with auto-fix                                |
+| `npm run lint`                 | Oxlint (type-aware; warnings fail)                           |
+| `npm run lint:fix`             | Oxlint with auto-fix (type-aware; warnings fail)             |
 | `npm run fmt`                  | Oxfmt (format in place)                                      |
 | `npm run fmt:fix`              | Oxfmt (same as `fmt`)                                        |
 | `npm run fmt:check`            | Oxfmt check only                                             |
+| `npm run ncu`                  | Show newer dependency versions                               |
+| `npm run ncu:update`           | Write latest versions to `package.json` and install          |
 | `npm run test`                 | Vitest (auth helper unit tests)                              |
 
 `npm install` runs `lefthook install` so pre-commit hooks format staged files with Oxfmt and lint them with Oxlint.
@@ -80,6 +82,12 @@ All `/api/*` handlers apply per-IP, per-path rate limits (see [docs/architecture
 - Admin: `POST /api/admin/users`, `POST /api/admin/groups`, categories, group keywords/teacher
 - Teacher: `GET /api/teacher/groups`, add students, assign categories
 - Student: `GET /api/student/me`
+
+## GitHub Pages (public showcase)
+
+The **live app** stays on Cloudflare at [https://monkeymywords.bldhosting.com](https://monkeymywords.bldhosting.com). Static marketing copy for prospects lives in [`pages/`](pages/) and deploys separately via [`.github/workflows/pages.yml`](.github/workflows/pages.yml). After you enable **GitHub Pages** with **GitHub Actions** as the source, pushes to `main` publish only that folder—never the Worker app, `app/`, or `lib/`.
+
+Expected site URL: [https://shotah.github.io/monkeymywords/](https://shotah.github.io/monkeymywords/). The repository can stay private; the published Pages site is **public**. Hosting Pages from a private repo requires a [GitHub plan](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) that includes it.
 
 ## Deploy (GitHub Actions)
 

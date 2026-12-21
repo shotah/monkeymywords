@@ -29,14 +29,15 @@ Start here to avoid wandering the tree. This is the MonkeyMyWords repo.
 ├── lib/                      Auth, access, i18n, theme, HTTP, vocab, games
 ├── translations/             en/, zh/ section JSON + index.ts
 ├── migrations/               D1 SQL (ordered)
+├── pages/                    Static GitHub Pages showcase (public marketing site)
 ├── scripts/                  Local migrate/seed, remote admin seed
 ├── tests/                    Vitest unit tests
-├── .github/workflows/        deploy.yml
+├── .github/workflows/        deploy.yml (Cloudflare), pages.yml (GitHub Pages)
 ├── cloudflare.config.ts      Worker, D1, secrets bindings
 ├── vite.config.ts            vinext + cloudflare plugins
 ├── next.config.ts            vinext shim (not Next.js runtime)
 ├── package.json
-├── eslint.config.js
+├── .ncurc.js                 NCU: latest; never add `next`
 ├── .oxlintrc.json
 ├── .oxfmtrc.json
 ├── lefthook.yml
@@ -65,6 +66,7 @@ Start here to avoid wandering the tree. This is the MonkeyMyWords repo.
 | Theme list or default                           | `lib/themes.ts`, `components/ThemePicker.tsx`                                                                                                         |
 | Local first-time setup                          | `.dev.vars.example`, `README.md`, `scripts/seed-local.mts`                                                                                            |
 | CI / production seed                            | `.github/workflows/deploy.yml`, `scripts/seed-admin-remote.mts`                                                                                       |
+| Public marketing site (GitHub Pages)            | `pages/`, `.github/workflows/pages.yml`                                                                                                               |
 | D1 tables                                       | `migrations/*.sql`                                                                                                                                    |
 
 ## Pages
@@ -142,18 +144,18 @@ Shared chrome: `components/AppShell.tsx` (nav, theme, language, sign out). Signe
 
 ## Config and tooling
 
-| File                   | Purpose                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `package.json`         | Scripts: dev, build, lint, lint:fix, fmt, fmt:fix, typecheck, test, deploy     |
-| `cloudflare.config.ts` | Worker name, custom domain `monkeymywords.bldhosting.com`, D1 binding, secrets |
-| `vite.config.ts`       | vinext + Cloudflare Vite plugin                                                |
-| `tsconfig.json`        | Path alias `@/*`                                                               |
-| `eslint.config.js`     | ESLint                                                                         |
-| `.oxlintrc.json`       | Oxlint (CI via `npm run lint`; pre-commit via lefthook)                        |
-| `.oxfmtrc.json`        | Oxfmt                                                                          |
-| `lefthook.yml`         | Git pre-commit: Oxfmt + Oxlint on staged files                                 |
-| `vitest.config.ts`     | Unit tests                                                                     |
-| `.dev.vars.example`    | Local secret template                                                          |
+| File                   | Purpose                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `package.json`         | Scripts: dev, build, lint, lint:fix, fmt, fmt:fix, ncu, typecheck, test, deploy |
+| `.ncurc.js`            | `npm-check-updates` config; rejects `next`                                      |
+| `cloudflare.config.ts` | Worker name, custom domain `monkeymywords.bldhosting.com`, D1 binding, secrets  |
+| `vite.config.ts`       | vinext + Cloudflare Vite plugin                                                 |
+| `tsconfig.json`        | Path alias `@/*`                                                                |
+| `.oxlintrc.json`       | Oxlint: type-aware TS, React, jsx-a11y, import; warnings fail                   |
+| `.oxfmtrc.json`        | Oxfmt                                                                           |
+| `lefthook.yml`         | Git pre-commit: Oxfmt + Oxlint on staged files                                  |
+| `vitest.config.ts`     | Unit tests                                                                      |
+| `.dev.vars.example`    | Local secret template                                                           |
 
 ## Tests
 
@@ -188,6 +190,8 @@ npm run lint:fix
 npm run fmt
 npm run fmt:fix
 npm run fmt:check
+npm run ncu
+npm run ncu:update
 npm run typecheck
 npm test
 npm run deploy       # vinext-cloudflare deploy

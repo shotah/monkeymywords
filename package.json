@@ -14,11 +14,13 @@
     "start": "vite preview",
     "deploy": "vinext-cloudflare deploy",
     "typecheck": "cf workers types && tsc --noEmit",
-    "lint": "oxlint && eslint .",
-    "lint:fix": "oxlint --fix && eslint . --fix",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix --deny-warnings",
     "fmt": "oxfmt",
     "fmt:fix": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "ncu": "ncu",
+    "ncu:update": "ncu -u && npm install",
     "prepare": "lefthook install",
     "test": "vitest run"
   },
@@ -32,7 +34,6 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.1",
-    "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
@@ -42,20 +43,22 @@
     "@vitejs/plugin-rsc": "^0.5.41",
     "better-sqlite3": "^13.2.0",
     "cf": "^1.2.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "lefthook": "^2.3.3",
+    "npm-check-updates": "^23.1.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "fflate": "0.7.5"
   },
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "npm@10.9.8"
+  "packageManager": "npm@12.2.3"
 }
