@@ -1,6 +1,8 @@
 import { APIError } from "@better-auth/core/error";
-import { env } from "cloudflare:workers";
+import { and, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { groupStudents, groupTeachers, superAdmin, user } from "@/lib/db/schema";
 import {
   assertLastUnbannedAdminRemains,
   assertNotSuperAdminUser,
@@ -32,15 +34,18 @@ export type SessionUser = {
   email: string;
   name: string;
   role: AppRole;
+  image: string | null;
 };
 
 const SUPER_ADMIN_ROW_ID = 1;
 
 /** User id of the seeded super admin (from D1 `super_admin` table). */
 export async function getSuperAdminUserId(): Promise<string | null> {
-  const row = await env.DB.prepare(`SELECT user_id FROM super_admin WHERE id = ? LIMIT 1`)
-    .bind(SUPER_ADMIN_ROW_ID)
-    .first<{ user_id: string }>();
+  const row = await getDb()
+    .select({ user_id: superAdmin.user_id })
+    .from(superAdmin)
+    .where(eq(superAdmin.id, SUPER_ADMIN_ROW_ID))
+    .get();
   return row?.user_id ?? null;
 }
 
@@ -64,14 +69,13 @@ export async function assertAdminUserMutationAllowed(mutation: AdminHttpMutation
 
 /** Active admins that are not banned (used for last-admin checks). */
 export async function countUnbannedAdmins(): Promise<number> {
-  const { results } = await env.DB.prepare(`SELECT role, banned, banExpires FROM user`).all<{
-    role: string | null;
-    banned: number | null;
-    banExpires: string | null;
-  }>();
+  const results = await getDb()
+    .select({ role: user.role, banned: user.banned, banExpires: user.banExpires })
+    .from(user)
+    .all();
 
   let count = 0;
-  for (const row of results ?? []) {
+  for (const row of results) {
     if (
       isUnbannedAdmin({
         role: row.role,
@@ -87,13 +91,11 @@ export async function countUnbannedAdmins(): Promise<number> {
 
 /** Blocks ban or admin demote when it would leave zero active admins. */
 export async function assertCanRemoveUnbannedAdmin(targetUserId: string): Promise<void> {
-  const row = await env.DB.prepare(`SELECT role, banned, banExpires FROM user WHERE id = ? LIMIT 1`)
-    .bind(targetUserId)
-    .first<{
-      role: string | null;
-      banned: number | null;
-      banExpires: string | null;
-    }>();
+  const row = await getDb()
+    .select({ role: user.role, banned: user.banned, banExpires: user.banExpires })
+    .from(user)
+    .where(eq(user.id, targetUserId))
+    .get();
 
   if (!row) {
     throw new HttpError("User not found", 404);
@@ -114,15 +116,26 @@ export async function assertCanRemoveUnbannedAdmin(targetUserId: string): Promis
 }
 
 export async function requireExistingStudentUserId(studentUserId: string): Promise<void> {
-  const row = await env.DB.prepare(`SELECT role FROM user WHERE id = ? LIMIT 1`)
-    .bind(studentUserId)
-    .first<{ role: string | null }>();
+  const row = await getDb()
+    .select({ role: user.role })
+    .from(user)
+    .where(eq(user.id, studentUserId))
+    .get();
 
   if (!row) {
     throw new HttpError("Student not found", 404);
   }
   if (primaryRole(row.role) !== "student") {
     throw new HttpError("User is not a student", 400);
+  }
+}
+
+/** Target user exists. Any role is allowed. */
+export async function requireExistingUserId(userId: string): Promise<void> {
+  const row = await getDb().select({ id: user.id }).from(user).where(eq(user.id, userId)).get();
+
+  if (!row) {
+    throw new HttpError("User not found", 404);
   }
 }
 
@@ -136,12 +149,104 @@ export async function getSessionUser(request: Request): Promise<SessionUser | nu
   if (isUserBanned(rawUser)) return null;
   const role = primaryRole(session.user.role as string | undefined);
   if (!role) return null;
+  const image =
+    typeof session.user.image === "string" && session.user.image.length > 0
+      ? session.user.image
+      : null;
   return {
     id: session.user.id,
     email: session.user.email,
     name: session.user.name,
     role,
+    image,
   };
+}
+
+async function requireTargetUserRole(targetUserId: string): Promise<AppRole> {
+  const row = await getDb()
+    .select({ role: user.role })
+    .from(user)
+    .where(eq(user.id, targetUserId))
+    .get();
+
+  if (!row) {
+    throw new HttpError("User not found", 404);
+  }
+
+  const role = primaryRole(row.role);
+  if (!role) {
+    throw new HttpError("User not found", 404);
+  }
+
+  return role;
+}
+
+export async function assertCanViewAvatar(actor: SessionUser, targetUserId: string): Promise<void> {
+  if (actor.id === targetUserId) {
+    await requireTargetUserRole(targetUserId);
+    return;
+  }
+
+  const targetRole = await requireTargetUserRole(targetUserId);
+
+  if (actor.role === "admin") {
+    return;
+  }
+
+  if (actor.role === "teacher") {
+    if (targetRole === "student" && (await studentInTeacherGroup(actor.id, targetUserId))) {
+      return;
+    }
+    throw new HttpError("Forbidden", 403);
+  }
+
+  throw new HttpError("Forbidden", 403);
+}
+
+export async function assertCanViewProgress(
+  actor: SessionUser,
+  targetUserId: string,
+): Promise<void> {
+  if (actor.id === targetUserId) {
+    await requireTargetUserRole(targetUserId);
+    return;
+  }
+
+  await requireTargetUserRole(targetUserId);
+
+  if (actor.role === "admin") {
+    return;
+  }
+
+  if (actor.role === "teacher" && (await learnerInTeacherGroup(actor.id, targetUserId))) {
+    return;
+  }
+
+  throw new HttpError("Forbidden", 403);
+}
+
+export async function assertCanEditAvatar(actor: SessionUser, targetUserId: string): Promise<void> {
+  if (actor.role === "student") {
+    throw new HttpError("Forbidden", 403);
+  }
+
+  const targetRole = await requireTargetUserRole(targetUserId);
+
+  if (actor.role === "admin") {
+    return;
+  }
+
+  if (actor.id === targetUserId) {
+    return;
+  }
+
+  if (targetRole !== "student") {
+    throw new HttpError("Forbidden", 403);
+  }
+
+  if (!(await studentInTeacherGroup(actor.id, targetUserId))) {
+    throw new HttpError("Forbidden", 403);
+  }
 }
 
 export async function requireSessionUser(request: Request): Promise<SessionUser> {
@@ -161,28 +266,40 @@ export function requireRole(user: SessionUser, ...roles: AppRole[]): void {
 }
 
 export async function teacherOwnsGroup(teacherUserId: string, groupId: string): Promise<boolean> {
-  const row = await env.DB.prepare(
-    "SELECT 1 FROM group_teachers WHERE group_id = ? AND teacher_user_id = ? LIMIT 1",
-  )
-    .bind(groupId, teacherUserId)
-    .first();
-  return row !== null;
+  const row = await getDb()
+    .select({ group_id: groupTeachers.group_id })
+    .from(groupTeachers)
+    .where(
+      and(eq(groupTeachers.group_id, groupId), eq(groupTeachers.teacher_user_id, teacherUserId)),
+    )
+    .get();
+  return row !== undefined;
+}
+
+/** Teacher owns a group that contains this learner. The member may be any role. */
+export async function learnerInTeacherGroup(
+  teacherUserId: string,
+  learnerUserId: string,
+): Promise<boolean> {
+  const row = await getDb()
+    .select({ group_id: groupStudents.group_id })
+    .from(groupStudents)
+    .innerJoin(groupTeachers, eq(groupTeachers.group_id, groupStudents.group_id))
+    .where(
+      and(
+        eq(groupTeachers.teacher_user_id, teacherUserId),
+        eq(groupStudents.student_user_id, learnerUserId),
+      ),
+    )
+    .get();
+  return row !== undefined;
 }
 
 export async function studentInTeacherGroup(
   teacherUserId: string,
   studentUserId: string,
 ): Promise<boolean> {
-  const row = await env.DB.prepare(
-    `SELECT 1
-     FROM group_students gs
-     INNER JOIN group_teachers gt ON gt.group_id = gs.group_id
-     WHERE gt.teacher_user_id = ? AND gs.student_user_id = ?
-     LIMIT 1`,
-  )
-    .bind(teacherUserId, studentUserId)
-    .first();
-  return row !== null;
+  return learnerInTeacherGroup(teacherUserId, studentUserId);
 }
 
 export async function requireTeacherGroup(teacherUserId: string, groupId: string): Promise<void> {

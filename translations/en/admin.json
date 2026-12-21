@@ -8,8 +8,13 @@
   "groupName": "Group name",
   "createGroupSubmit": "Create group",
   "assignTeacherHeading": "Assign teacher to group",
+  "addLearnerHeading": "Add learner to group",
+  "addLearnerSubmit": "Add to group",
   "selectGroup": "Select group",
   "selectTeacher": "Select teacher",
+  "selectUser": "Select user",
+  "ownProgress": "Your progress",
+  "viewProgress": "Progress",
   "setKeywordsHeading": "Set group keywords",
   "categoriesHeading": "Categories",
   "createCategoryHeading": "Create category",
@@ -18,5 +23,9 @@
   "banUser": "Ban",
   "unbanUser": "Unban",
   "userBannedBadge": "Banned",
-  "superAdminBadge": "Super admin"
+  "superAdminBadge": "Super admin",
+  "confirmDeleteUser": "Delete this user permanently? This cannot be undone.",
+  "confirmDeleteGroup": "Delete this group and its teacher and student assignments?",
+  "confirmDeleteCategory": "Delete this category? Student assignments for it will be removed.",
+  "confirmRemoveStudentFromGroup": "Remove this learner from the group? Their account will remain."
 }

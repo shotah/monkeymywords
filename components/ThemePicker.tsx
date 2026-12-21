@@ -10,11 +10,11 @@ const triggerClass =
 
 function ThemeSplitCircle({
   background,
-  foreground,
+  accent,
   sizeClass = "h-6 w-6",
 }: {
   background: string;
-  foreground: string;
+  accent: string;
   sizeClass?: string;
 }) {
   return (
@@ -22,7 +22,7 @@ function ThemeSplitCircle({
       aria-hidden
       className={`inline-block shrink-0 rounded-full border border-mmw-border ${sizeClass}`}
       style={{
-        background: `linear-gradient(to right, ${background} 50%, ${foreground} 50%)`,
+        background: `linear-gradient(to right, ${background} 50%, ${accent} 50%)`,
       }}
     />
   );
@@ -49,11 +49,11 @@ function ThemeOption({
       aria-label={label}
       title={label}
       className={`rounded-md p-1.5 hover:bg-mmw-hover ${
-        selected ? "ring-2 ring-orange-500 ring-offset-2 ring-offset-mmw-bg" : ""
+        selected ? "ring-2 ring-mmw-accent ring-offset-2 ring-offset-mmw-bg" : ""
       }`}
       onClick={() => onSelect(themeId)}
     >
-      <ThemeSplitCircle background={def.background} foreground={def.foreground} />
+      <ThemeSplitCircle background={def.background} accent={def.accent} />
     </button>
   );
 }
@@ -96,7 +96,7 @@ export function ThemePicker() {
         aria-label={`${t("common.themePickerLabel")}: ${currentLabel}`}
         onClick={() => setOpen((value) => !value)}
       >
-        <ThemeSplitCircle background={current.background} foreground={current.foreground} />
+        <ThemeSplitCircle background={current.background} accent={current.accent} />
       </button>
       {open ? (
         <div

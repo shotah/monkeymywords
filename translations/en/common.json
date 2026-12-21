@@ -5,11 +5,14 @@
   "login": "Log in",
   "signOut": "Sign out",
   "dashboard": "Dashboard",
+  "progress": "Progress",
   "loading": "Loading…",
   "save": "Save",
   "create": "Create",
   "assign": "Assign",
   "add": "Add",
+  "delete": "Delete",
+  "remove": "Remove",
   "refresh": "Refresh",
   "errorGeneric": "Something went wrong. Try again.",
   "languageZh": "中文",
@@ -39,5 +42,19 @@
   "categories": "Categories",
   "groups": "Groups",
   "noData": "Nothing here yet.",
-  "signedInAs": "Signed in as"
+  "signedInAs": "Signed in as",
+  "avatarAlt": "Avatar for",
+  "uploadPhoto": "Upload photo",
+  "removePhoto": "Remove photo",
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist or was moved.",
+    "backHome": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. You can try again or return home.",
+    "tryAgain": "Try again",
+    "backHome": "Back to home"
+  }
 }

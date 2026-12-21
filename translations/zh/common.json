@@ -5,11 +5,14 @@
   "login": "登录",
   "signOut": "退出登录",
   "dashboard": "工作台",
+  "progress": "进度",
   "loading": "加载中…",
   "save": "保存",
   "create": "创建",
   "assign": "分配",
   "add": "添加",
+  "delete": "删除",
+  "remove": "移除",
   "refresh": "刷新",
   "errorGeneric": "出错了，请重试。",
   "languageZh": "中文",
@@ -39,5 +42,19 @@
   "categories": "分类",
   "groups": "小组",
   "noData": "暂无内容。",
-  "signedInAs": "当前登录"
+  "signedInAs": "当前登录",
+  "avatarAlt": "头像：",
+  "uploadPhoto": "上传照片",
+  "removePhoto": "移除照片",
+  "notFound": {
+    "title": "页面未找到",
+    "message": "您访问的页面不存在或已被移动。",
+    "backHome": "返回首页"
+  },
+  "errorPage": {
+    "title": "出了点问题",
+    "message": "发生了意外错误。您可以重试或返回首页。",
+    "tryAgain": "重试",
+    "backHome": "返回首页"
+  }
 }

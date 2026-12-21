@@ -27,7 +27,7 @@ export function PracticeDirectionToggle({
               aria-pressed={selected}
               className={
                 selected
-                  ? "rounded-md bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-700"
+                  ? "rounded-md bg-mmw-accent px-3 py-1.5 text-sm font-medium text-mmw-accent-fg hover:bg-mmw-accent-hover"
                   : "rounded-md border border-mmw-border bg-mmw-surface px-3 py-1.5 text-sm font-medium text-mmw-fg hover:bg-mmw-hover"
               }
               key={option.id}

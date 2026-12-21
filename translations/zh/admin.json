@@ -8,8 +8,13 @@
   "groupName": "小组名称",
   "createGroupSubmit": "创建小组",
   "assignTeacherHeading": "为小组分配教师",
+  "addLearnerHeading": "将学习者加入小组",
+  "addLearnerSubmit": "加入小组",
   "selectGroup": "选择小组",
   "selectTeacher": "选择教师",
+  "selectUser": "选择用户",
+  "ownProgress": "你的进度",
+  "viewProgress": "进度",
   "setKeywordsHeading": "设置小组关键词",
   "categoriesHeading": "分类",
   "createCategoryHeading": "创建分类",
@@ -18,5 +23,9 @@
   "banUser": "封禁",
   "unbanUser": "解封",
   "userBannedBadge": "已封禁",
-  "superAdminBadge": "超级管理员"
+  "superAdminBadge": "超级管理员",
+  "confirmDeleteUser": "永久删除此用户？此操作无法撤销。",
+  "confirmDeleteGroup": "删除此小组及其教师与学生关联？",
+  "confirmDeleteCategory": "删除此分类？相关的学生分配将被移除。",
+  "confirmRemoveStudentFromGroup": "将该学习者移出小组？其账号将保留。"
 }

@@ -1,3 +1,3 @@
 export default {
-  reject: ["next"],
+  reject: ["next", "typescript", "@typescript/native"],
 };

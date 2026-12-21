@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PracticeDirectionToggle } from "@/components/PracticeDirectionToggle";
 import { useLanguage } from "@/components/LanguageProvider";
+import { fetchJson } from "@/lib/fetch-json";
 import { buildMatchRound, type MatchQuestion, type PracticeDirection } from "@/lib/games";
 import { ANIMALS_DECK } from "@/lib/vocab";
+
+type WordResult = { wordId: string; correct: boolean };
+type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 /** Keep first-render order stable for SSR; Fisher–Yates with j === i. */
 function keepOrder(): number {
@@ -13,6 +17,10 @@ function keepOrder(): number {
 
 function startRound(direction: PracticeDirection, random?: () => number): MatchQuestion[] {
   return buildMatchRound(ANIMALS_DECK, direction, random);
+}
+
+function unixSeconds(): number {
+  return Math.floor(Date.now() / 1000);
 }
 
 export function WordMatchGame() {
@@ -25,17 +33,27 @@ export function WordMatchGame() {
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
+  const [results, setResults] = useState<WordResult[]>([]);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const startedAtRef = useRef(unixSeconds());
+  const postedRef = useRef(false);
+  const roundIdRef = useRef(0);
 
   const question = questions[index];
   const total = questions.length;
   const isLast = index === total - 1;
 
   function resetRound(nextDirection: PracticeDirection) {
+    roundIdRef.current += 1;
+    postedRef.current = false;
+    startedAtRef.current = unixSeconds();
     setQuestions(startRound(nextDirection));
     setIndex(0);
     setPicked(null);
     setScore(0);
     setAnswered(0);
+    setResults([]);
+    setSaveStatus("idle");
   }
 
   function handleDirection(next: PracticeDirection) {
@@ -43,12 +61,46 @@ export function WordMatchGame() {
     resetRound(next);
   }
 
+  async function saveAttempt(nextDirection: PracticeDirection, words: WordResult[]) {
+    if (postedRef.current) return;
+    postedRef.current = true;
+    const roundId = roundIdRef.current;
+    setSaveStatus("saving");
+    try {
+      const res = await fetchJson("/api/progress/attempts", {
+        method: "POST",
+        body: JSON.stringify({
+          gameId: "word-match",
+          lessonId: ANIMALS_DECK.id,
+          direction: nextDirection,
+          startedAt: startedAtRef.current,
+          words,
+        }),
+      });
+      if (roundId !== roundIdRef.current) return;
+      if (res.error || res.status !== 201) {
+        setSaveStatus("error");
+        return;
+      }
+      setSaveStatus("saved");
+    } catch {
+      if (roundId !== roundIdRef.current) return;
+      setSaveStatus("error");
+    }
+  }
+
   function handlePick(choice: string) {
     if (!question || picked !== null) return;
+    const correct = choice === question.answer;
+    const nextResults = [...results, { wordId: question.word.id, correct }];
     setPicked(choice);
     setAnswered((count) => count + 1);
-    if (choice === question.answer) {
+    if (correct) {
       setScore((count) => count + 1);
+    }
+    setResults(nextResults);
+    if (isLast) {
+      void saveAttempt(direction, nextResults);
     }
   }
 
@@ -107,7 +159,7 @@ export function WordMatchGame() {
         ) : null}
         {picked !== null && !isLast ? (
           <button
-            className="mt-4 rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+            className="mt-4 rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             onClick={handleNext}
             type="button"
           >
@@ -120,8 +172,17 @@ export function WordMatchGame() {
             <p>
               {t("apps.score")}: {score} / {answered}
             </p>
+            {saveStatus === "saving" ? (
+              <p className="text-sm text-mmw-muted">{t("apps.savingProgress")}</p>
+            ) : null}
+            {saveStatus === "saved" ? (
+              <p className="text-sm text-mmw-muted">{t("apps.progressSaved")}</p>
+            ) : null}
+            {saveStatus === "error" ? (
+              <p className="text-sm text-mmw-danger">{t("apps.progressSaveFailed")}</p>
+            ) : null}
             <button
-              className="rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+              className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
               onClick={() => resetRound(direction)}
               type="button"
             >

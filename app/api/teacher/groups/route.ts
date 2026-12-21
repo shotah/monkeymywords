@@ -1,40 +1,46 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
 import { jsonError, requireRole, requireSessionUser } from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { groupKeywords, groups, groupStudents, groupTeachers, user } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import { asc, eq } from "drizzle-orm";
 
 async function getTeacherGroups(request: Request) {
   try {
     const teacher = await requireSessionUser(request);
     requireRole(teacher, "teacher");
 
-    const { results: groupRows } = await env.DB.prepare(
-      `SELECT g.id, g.name, g.created_at
-       FROM groups g
-       INNER JOIN group_teachers gt ON gt.group_id = g.id
-       WHERE gt.teacher_user_id = ?
-       ORDER BY g.name`,
-    )
-      .bind(teacher.id)
-      .all<{ id: string; name: string; created_at: number }>();
+    const db = getDb();
+    const groupRows = await db
+      .select({
+        id: groups.id,
+        name: groups.name,
+        created_at: groups.created_at,
+      })
+      .from(groups)
+      .innerJoin(groupTeachers, eq(groupTeachers.group_id, groups.id))
+      .where(eq(groupTeachers.teacher_user_id, teacher.id))
+      .orderBy(asc(groups.name));
 
-    const groups = await Promise.all(
+    const groupsWithDetails = await Promise.all(
       groupRows.map(async (group) => {
-        const { results: keywords } = await env.DB.prepare(
-          "SELECT keyword FROM group_keywords WHERE group_id = ? ORDER BY keyword",
-        )
-          .bind(group.id)
-          .all<{ keyword: string }>();
+        const keywords = await db
+          .select({ keyword: groupKeywords.keyword })
+          .from(groupKeywords)
+          .where(eq(groupKeywords.group_id, group.id))
+          .orderBy(asc(groupKeywords.keyword));
 
-        const { results: students } = await env.DB.prepare(
-          `SELECT u.id, u.name, u.email
-           FROM group_students gs
-           INNER JOIN user u ON u.id = gs.student_user_id
-           WHERE gs.group_id = ?
-           ORDER BY u.name`,
-        )
-          .bind(group.id)
-          .all<{ id: string; name: string; email: string }>();
+        const students = await db
+          .select({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          })
+          .from(groupStudents)
+          .innerJoin(user, eq(user.id, groupStudents.student_user_id))
+          .where(eq(groupStudents.group_id, group.id))
+          .orderBy(asc(user.name));
 
         return {
           ...group,
@@ -44,7 +50,7 @@ async function getTeacherGroups(request: Request) {
       }),
     );
 
-    return json({ groups });
+    return json({ groups: groupsWithDetails });
   } catch (error) {
     return jsonError(error);
   }

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -15,7 +16,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sanity:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify pages showcase is self-contained
+        run: |
+          test -f pages/index.html
+          test -f pages/styles.css
+          test -f pages/site.js
+          test -f pages/.nojekyll
+          grep -q 'href="./styles.css"' pages/index.html
+          grep -q 'src="./site.js"' pages/index.html
+
   deploy:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -11,9 +11,9 @@
   --surface: #0f172a;
   --border: #1e293b;
   --muted: #94a3b8;
-  --accent: #ea580c;
-  --accent-hover: #c2410c;
-  --focus: #fb923c;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --focus: #fdba74;
 }
 
 html {

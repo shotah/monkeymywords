@@ -5,6 +5,9 @@ export type ThemeDefinition = {
   nameKey: string;
   background: string;
   foreground: string;
+  accent: string;
+  accentForeground: string;
+  accentHover: string;
   scheme: ThemeScheme;
 };
 
@@ -14,6 +17,9 @@ export const THEMES = [
     nameKey: "common.themes.light",
     background: "#f8fafc",
     foreground: "#0f172a",
+    accent: "#c2410c",
+    accentForeground: "#ffffff",
+    accentHover: "#9a3412",
     scheme: "light",
   },
   {
@@ -21,6 +27,9 @@ export const THEMES = [
     nameKey: "common.themes.dark",
     background: "#020617",
     foreground: "#f8fafc",
+    accent: "#c2410c",
+    accentForeground: "#ffffff",
+    accentHover: "#9a3412",
     scheme: "dark",
   },
   {
@@ -28,6 +37,9 @@ export const THEMES = [
     nameKey: "common.themes.warmDark",
     background: "#1a120b",
     foreground: "#f3e8d8",
+    accent: "#c026d3",
+    accentForeground: "#ffffff",
+    accentHover: "#a21caf",
     scheme: "dark",
   },
   {
@@ -35,6 +47,9 @@ export const THEMES = [
     nameKey: "common.themes.highContrastLight",
     background: "#ffffff",
     foreground: "#000000",
+    accent: "#000000",
+    accentForeground: "#ffffff",
+    accentHover: "#262626",
     scheme: "light",
   },
   {
@@ -42,6 +57,9 @@ export const THEMES = [
     nameKey: "common.themes.highContrastDark",
     background: "#000000",
     foreground: "#ffffff",
+    accent: "#ffffff",
+    accentForeground: "#000000",
+    accentHover: "#e5e5e5",
     scheme: "dark",
   },
   {
@@ -49,6 +67,9 @@ export const THEMES = [
     nameKey: "common.themes.ocean",
     background: "#082f49",
     foreground: "#e0f2fe",
+    accent: "#06b6d4",
+    accentForeground: "#082f49",
+    accentHover: "#22d3ee",
     scheme: "dark",
   },
 ] as const satisfies readonly ThemeDefinition[];
@@ -85,6 +106,9 @@ export function themeDocumentStyle(themeId: AppTheme): ThemeDocumentStyle {
     style: {
       "--theme-bg": theme.background,
       "--theme-fg": theme.foreground,
+      "--theme-accent": theme.accent,
+      "--theme-accent-fg": theme.accentForeground,
+      "--theme-accent-hover": theme.accentHover,
       colorScheme: theme.scheme,
     },
   };

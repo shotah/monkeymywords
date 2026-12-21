@@ -43,6 +43,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      AVATARS: bindings.r2({ name: "monkeymywords-avatars" }),
       DB: bindings.d1({
         ...(d1Id ? { id: d1Id } : {}),
         name: "monkeymywords-db",

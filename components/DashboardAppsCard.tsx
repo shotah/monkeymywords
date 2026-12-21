@@ -17,7 +17,7 @@ export function DashboardAppsCard() {
       <p className="mb-4 text-sm text-mmw-muted">{t("apps.dashboardBody")}</p>
       <div className="flex flex-col gap-3">
         <Link
-          className="inline-flex w-fit rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+          className="inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
           href="/apps"
         >
           {t("apps.openApp")}
@@ -30,7 +30,7 @@ export function DashboardAppsCard() {
             >
               <span className="font-medium">{t(game.titleKey)}</span>
               <Link
-                className="text-sm font-medium text-orange-700 hover:underline"
+                className="text-sm font-medium text-mmw-accent-text hover:underline"
                 href={game.href}
               >
                 {t("apps.openApp")}

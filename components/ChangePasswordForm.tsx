@@ -102,7 +102,7 @@ export function ChangePasswordForm({ forced = false, role }: { forced?: boolean;
           />
         </label>
         <button
-          className="rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
+          className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover disabled:opacity-60"
           disabled={submitting}
           type="submit"
         >

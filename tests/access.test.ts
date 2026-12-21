@@ -16,7 +16,11 @@ import {
   parseAdminHttpMutation,
 } from "@/lib/auth-http-guard";
 import { generatePassword, GENERATED_PASSWORD_LENGTH } from "@/lib/auth-policy";
-import { isApiExemptFromMustChangePassword } from "@/lib/must-change-password-policy";
+import {
+  assertPasswordChangeComplete,
+  isApiExemptFromMustChangePassword,
+  PASSWORD_CHANGE_REQUIRED_ERROR,
+} from "@/lib/must-change-password-policy";
 import { HttpError } from "@/lib/http-error";
 import { normalizeKeyword, primaryRole } from "@/lib/roles";
 
@@ -47,15 +51,50 @@ describe("isBlockedBetterAuthPasswordPath", () => {
 describe("isApiExemptFromMustChangePassword", () => {
   it("allows sign-in, sign-out, session, change-password, and preferences", () => {
     expect(isApiExemptFromMustChangePassword("/api/account/change-password")).toBe(true);
+    expect(isApiExemptFromMustChangePassword("/api/account/me")).toBe(true);
     expect(isApiExemptFromMustChangePassword("/api/auth/sign-in/email")).toBe(true);
     expect(isApiExemptFromMustChangePassword("/api/auth/sign-out")).toBe(true);
     expect(isApiExemptFromMustChangePassword("/api/auth/get-session")).toBe(true);
+    expect(isApiExemptFromMustChangePassword("/api/health")).toBe(true);
+    expect(isApiExemptFromMustChangePassword("/api/locale")).toBe(true);
+    expect(isApiExemptFromMustChangePassword("/api/theme")).toBe(true);
     expect(isApiExemptFromMustChangePassword("/api/admin/users")).toBe(false);
+  });
+
+  it("blocks role dashboards during must-change (403 via requireSessionUser)", () => {
+    const blockedRoleApis = [
+      "/api/admin/users",
+      "/api/admin/groups",
+      "/api/admin/categories",
+      "/api/teacher/groups",
+      "/api/teacher/categories",
+      "/api/student/me",
+    ];
+    for (const path of blockedRoleApis) {
+      expect(isApiExemptFromMustChangePassword(path)).toBe(false);
+    }
   });
 
   it("blocks Better Auth admin HTTP during must-change", () => {
     expect(isApiExemptFromMustChangePassword("/api/auth/admin/ban-user")).toBe(false);
     expect(isApiExemptFromMustChangePassword("/api/auth/admin/set-role")).toBe(false);
+  });
+});
+
+describe("assertPasswordChangeComplete", () => {
+  it("allows access when password change is not required", () => {
+    expect(() => assertPasswordChangeComplete(false)).not.toThrow();
+  });
+
+  it("returns 403 when password change is required (role APIs)", () => {
+    expect(() => assertPasswordChangeComplete(true)).toThrow(HttpError);
+    try {
+      assertPasswordChangeComplete(true);
+    } catch (error) {
+      expect(error).toBeInstanceOf(HttpError);
+      expect((error as HttpError).status).toBe(403);
+      expect((error as HttpError).message).toBe(PASSWORD_CHANGE_REQUIRED_ERROR);
+    }
   });
 });
 
@@ -95,6 +134,21 @@ describe("isUserBanned", () => {
     expect(isUserBanned({ banned: true })).toBe(true);
   });
 
+  it("treats bans with a future expiry as blocked", () => {
+    expect(
+      isUserBanned({
+        banned: true,
+        banExpires: new Date(Date.now() + 60 * 60 * 1000),
+      }),
+    ).toBe(true);
+    expect(
+      isUserBanned({
+        banned: true,
+        banExpires: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      }),
+    ).toBe(true);
+  });
+
   it("ignores expired bans", () => {
     expect(
       isUserBanned({
@@ -102,11 +156,36 @@ describe("isUserBanned", () => {
         banExpires: new Date(Date.now() - 60_000),
       }),
     ).toBe(false);
+    expect(
+      isUserBanned({
+        banned: true,
+        banExpires: new Date(Date.now() - 60_000).toISOString(),
+      }),
+    ).toBe(false);
   });
 
   it("ignores users who are not banned", () => {
     expect(isUserBanned({ banned: false })).toBe(false);
     expect(isUserBanned({ banned: null })).toBe(false);
+    expect(isUserBanned({})).toBe(false);
+  });
+});
+
+describe("primaryRole role gates (requireRole behavior)", () => {
+  it("student primary role must not satisfy admin-only checks", () => {
+    expect(primaryRole("student")).toBe("student");
+    expect(["admin"].includes(primaryRole("student")!)).toBe(false);
+  });
+
+  it("teacher primary role must not satisfy admin-only checks", () => {
+    expect(primaryRole("teacher")).toBe("teacher");
+    expect(["admin"].includes(primaryRole("teacher")!)).toBe(false);
+  });
+
+  it("admin primary role satisfies admin checks", () => {
+    const role = primaryRole("admin");
+    expect(role).toBe("admin");
+    expect(["admin"].includes(role!)).toBe(true);
   });
 });
 

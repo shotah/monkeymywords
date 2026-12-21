@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { DashboardAppsCard } from "@/components/DashboardAppsCard";
 import { useLanguage } from "@/components/LanguageProvider";
+import { UserAvatar } from "@/components/UserAvatar";
 import { fetchJson } from "@/lib/fetch-json";
 
 type MeResponse = {
-  student: { id: string; email: string; name: string };
+  student: { id: string; email: string; name: string; image: string | null };
   groups: { id: string; name: string; keywords: string[] }[];
   categories: { id: string; name: string }[];
 };
@@ -48,7 +50,7 @@ export function StudentDashboard() {
   }
 
   if (error || !data) {
-    return <p className="text-sm text-red-600">{error ?? t("common.errorGeneric")}</p>;
+    return <p className="text-sm text-mmw-danger">{error ?? t("common.errorGeneric")}</p>;
   }
 
   return (
@@ -57,12 +59,32 @@ export function StudentDashboard() {
 
       <DashboardAppsCard />
 
+      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5">
+        <h2 className="mb-2 text-lg font-semibold">{t("student.progressHeading")}</h2>
+        <p className="mb-4 text-sm text-mmw-muted">{t("student.progressBody")}</p>
+        <Link
+          className="inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
+          href="/progress"
+        >
+          {t("student.progressLink")}
+        </Link>
+      </section>
+
       <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5 text-sm">
         <h2 className="mb-3 text-lg font-semibold">{t("student.profileHeading")}</h2>
-        <p>
-          <span className="font-medium">{data.student.name}</span>
-          <span className="text-mmw-muted"> — {data.student.email}</span>
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <UserAvatar
+            user={{
+              id: data.student.id,
+              name: data.student.name,
+              image: data.student.image,
+            }}
+          />
+          <p>
+            <span className="font-medium">{data.student.name}</span>
+            <span className="text-mmw-muted"> — {data.student.email}</span>
+          </p>
+        </div>
       </section>
 
       <section className="space-y-3">
@@ -102,7 +124,7 @@ export function StudentDashboard() {
       </section>
 
       <button
-        className="text-sm font-medium text-orange-700 hover:underline"
+        className="text-sm font-medium text-mmw-accent-text hover:underline"
         onClick={() => void load()}
         type="button"
       >

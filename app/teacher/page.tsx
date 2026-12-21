@@ -11,7 +11,13 @@ export default async function TeacherPage() {
   return (
     <AppShell session={session}>
       <h1 className="mb-6 text-3xl font-semibold">{t(locale, "teacher.title")}</h1>
-      <TeacherDashboard />
+      <TeacherDashboard
+        teacher={{
+          id: session.userId,
+          name: session.name,
+          image: session.image,
+        }}
+      />
     </AppShell>
   );
 }

@@ -10,3 +10,6 @@ pre-commit:
     - name: oxlint
       glob: "{*.{js,mjs,cjs,ts,mts,cts,tsx,jsx},**/*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}}"
       run: npx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+    - name: markuplint
+      glob: "{*.{html,jsx,tsx},**/*.{html,jsx,tsx}}"
+      run: npx markuplint --max-warnings 0 {staged_files}

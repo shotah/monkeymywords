@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState, type SubmitEvent } from "react";
+import Link from "next/link";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { GeneratedPasswordNotice } from "@/components/GeneratedPasswordNotice";
 import { DashboardAppsCard } from "@/components/DashboardAppsCard";
 import { useLanguage } from "@/components/LanguageProvider";
+import { UserAvatar } from "@/components/UserAvatar";
 import { fetchJson } from "@/lib/fetch-json";
 
 type UserRow = {
@@ -14,14 +16,17 @@ type UserRow = {
   role: string | null;
   banned: number | null;
   superAdmin?: boolean;
+  image: string | null;
 };
+
+type GroupMember = { id: string; name: string; email: string; image: string | null };
 
 type GroupRow = {
   id: string;
   name: string;
   keywords: string[];
-  teachers: { id: string; name: string; email: string }[];
-  students: { id: string; name: string; email: string }[];
+  teachers: GroupMember[];
+  students: GroupMember[];
 };
 
 type CategoryRow = { id: string; name: string };
@@ -52,6 +57,8 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
 
   const [assignGroupId, setAssignGroupId] = useState("");
   const [assignTeacherId, setAssignTeacherId] = useState("");
+  const [learnerGroupId, setLearnerGroupId] = useState("");
+  const [learnerUserId, setLearnerUserId] = useState("");
   const [keywordGroupId, setKeywordGroupId] = useState("");
   const [keywordText, setKeywordText] = useState("");
 
@@ -97,6 +104,17 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
   }, [applyFetched, fetchAll]);
 
   const teachers = users.filter((u) => u.role?.includes("teacher"));
+
+  function onUserImageChanged(userId: string, image: string | null) {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, image } : u)));
+    setGroups((prev) =>
+      prev.map((g) => ({
+        ...g,
+        teachers: g.teachers.map((t) => (t.id === userId ? { ...t, image } : t)),
+        students: g.students.map((s) => (s.id === userId ? { ...s, image } : s)),
+      })),
+    );
+  }
 
   async function onCreateUser(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -152,6 +170,22 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
     else void loadAll();
   }
 
+  async function onAddLearner(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!learnerGroupId || !learnerUserId) return;
+    setMessage(null);
+    const res = await fetchJson(`/api/admin/groups/${learnerGroupId}/students`, {
+      method: "POST",
+      body: JSON.stringify({ userId: learnerUserId }),
+    });
+    if (res.error) setMessage(res.error);
+    else {
+      setLearnerGroupId("");
+      setLearnerUserId("");
+      void loadAll();
+    }
+  }
+
   async function onSetKeywords(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!keywordGroupId) return;
@@ -176,6 +210,40 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
   async function onUnbanUser(userId: string) {
     setMessage(null);
     const res = await fetchJson(`/api/admin/users/${userId}/ban`, {
+      method: "DELETE",
+    });
+    if (res.error) setMessage(res.error);
+    else void loadAll();
+  }
+
+  async function onDeleteUser(userId: string) {
+    if (!window.confirm(t("admin.confirmDeleteUser"))) return;
+    setMessage(null);
+    const res = await fetchJson(`/api/admin/users/${userId}`, { method: "DELETE" });
+    if (res.error) setMessage(res.error);
+    else void loadAll();
+  }
+
+  async function onDeleteGroup(groupId: string) {
+    if (!window.confirm(t("admin.confirmDeleteGroup"))) return;
+    setMessage(null);
+    const res = await fetchJson(`/api/admin/groups/${groupId}`, { method: "DELETE" });
+    if (res.error) setMessage(res.error);
+    else void loadAll();
+  }
+
+  async function onDeleteCategory(categoryId: string) {
+    if (!window.confirm(t("admin.confirmDeleteCategory"))) return;
+    setMessage(null);
+    const res = await fetchJson(`/api/admin/categories/${categoryId}`, { method: "DELETE" });
+    if (res.error) setMessage(res.error);
+    else void loadAll();
+  }
+
+  async function onRemoveStudentFromGroup(groupId: string, studentUserId: string) {
+    if (!window.confirm(t("admin.confirmRemoveStudentFromGroup"))) return;
+    setMessage(null);
+    const res = await fetchJson(`/api/admin/groups/${groupId}/students/${studentUserId}`, {
       method: "DELETE",
     });
     if (res.error) setMessage(res.error);
@@ -212,6 +280,12 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
 
       <DashboardAppsCard />
 
+      <p>
+        <Link className="text-sm font-medium text-mmw-accent-text hover:underline" href="/progress">
+          {t("admin.ownProgress")}
+        </Link>
+      </p>
+
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t("admin.usersHeading")}</h2>
         {users.length === 0 ? (
@@ -224,6 +298,11 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
               const isSuperAdmin = Boolean(u.superAdmin);
               return (
                 <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" key={u.id}>
+                  <UserAvatar
+                    canUpload
+                    onChanged={(image) => onUserImageChanged(u.id, image)}
+                    user={{ id: u.id, name: u.name, image: u.image }}
+                  />
                   <span className="font-medium">{u.name}</span>
                   <span className="text-mmw-muted">{u.email}</span>
                   <span className="text-mmw-muted">{u.role ?? "—"}</span>
@@ -237,22 +316,39 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
                       {t("admin.userBannedBadge")}
                     </span>
                   ) : null}
-                  {isSelf || isSuperAdmin ? null : isBanned ? (
-                    <button
-                      className="text-sm font-medium text-orange-700 hover:underline"
-                      onClick={() => void onUnbanUser(u.id)}
-                      type="button"
-                    >
-                      {t("admin.unbanUser")}
-                    </button>
-                  ) : (
-                    <button
-                      className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
-                      onClick={() => void onBanUser(u.id)}
-                      type="button"
-                    >
-                      {t("admin.banUser")}
-                    </button>
+                  <Link
+                    className="text-sm font-medium text-mmw-accent-text hover:underline"
+                    href={`/progress/${u.id}`}
+                  >
+                    {t("admin.viewProgress")}
+                  </Link>
+                  {isSelf || isSuperAdmin ? null : (
+                    <>
+                      {isBanned ? (
+                        <button
+                          className="text-sm font-medium text-mmw-accent-text hover:underline"
+                          onClick={() => void onUnbanUser(u.id)}
+                          type="button"
+                        >
+                          {t("admin.unbanUser")}
+                        </button>
+                      ) : (
+                        <button
+                          className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
+                          onClick={() => void onBanUser(u.id)}
+                          type="button"
+                        >
+                          {t("admin.banUser")}
+                        </button>
+                      )}
+                      <button
+                        className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
+                        onClick={() => void onDeleteUser(u.id)}
+                        type="button"
+                      >
+                        {t("common.delete")}
+                      </button>
+                    </>
                   )}
                 </li>
               );
@@ -294,7 +390,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             <option value="student">{t("common.roleStudent")}</option>
           </select>
           <button
-            className="rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 sm:col-span-2"
+            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover sm:col-span-2"
             type="submit"
           >
             {t("admin.createUserSubmit")}
@@ -317,12 +413,88 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
                 <p className="mt-1 text-mmw-muted">
                   {t("common.keywords")}: {g.keywords.join(", ") || "—"}
                 </p>
-                <p className="mt-1 text-mmw-muted">
-                  {t("common.teacher")}: {g.teachers.map((x) => x.name).join(", ") || "—"}
-                </p>
-                <p className="mt-1 text-mmw-muted">
-                  {t("common.students")}: {g.students.map((x) => x.name).join(", ") || "—"}
-                </p>
+                <div className="mt-2">
+                  <p className="text-mmw-muted">{t("common.teacher")}</p>
+                  {g.teachers.length === 0 ? (
+                    <p className="text-mmw-muted">—</p>
+                  ) : (
+                    <ul className="mt-1 space-y-2">
+                      {g.teachers.map((teacher) => (
+                        <li
+                          className="flex flex-wrap items-center gap-x-3 gap-y-1"
+                          key={teacher.id}
+                        >
+                          <UserAvatar
+                            canUpload
+                            onChanged={(image) => onUserImageChanged(teacher.id, image)}
+                            user={{
+                              id: teacher.id,
+                              name: teacher.name,
+                              image: teacher.image,
+                            }}
+                          />
+                          <span>
+                            {teacher.name} <span className="text-mmw-muted">({teacher.email})</span>
+                          </span>
+                          <Link
+                            className="text-sm font-medium text-mmw-accent-text hover:underline"
+                            href={`/progress/${teacher.id}`}
+                          >
+                            {t("admin.viewProgress")}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="mt-2">
+                  <p className="text-mmw-muted">{t("common.students")}</p>
+                  {g.students.length === 0 ? (
+                    <p className="text-mmw-muted">—</p>
+                  ) : (
+                    <ul className="mt-1 space-y-1">
+                      {g.students.map((student) => (
+                        <li
+                          className="flex flex-wrap items-center gap-x-3 gap-y-1"
+                          key={student.id}
+                        >
+                          <UserAvatar
+                            canUpload
+                            onChanged={(image) => onUserImageChanged(student.id, image)}
+                            user={{
+                              id: student.id,
+                              name: student.name,
+                              image: student.image,
+                            }}
+                          />
+                          <span>
+                            {student.name} <span className="text-mmw-muted">({student.email})</span>
+                          </span>
+                          <Link
+                            className="text-sm font-medium text-mmw-accent-text hover:underline"
+                            href={`/progress/${student.id}`}
+                          >
+                            {t("admin.viewProgress")}
+                          </Link>
+                          <button
+                            className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
+                            onClick={() => void onRemoveStudentFromGroup(g.id, student.id)}
+                            type="button"
+                          >
+                            {t("common.remove")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <button
+                  className="mt-3 text-sm font-medium text-red-700 hover:underline dark:text-red-400"
+                  onClick={() => void onDeleteGroup(g.id)}
+                  type="button"
+                >
+                  {t("common.delete")}
+                </button>
               </li>
             ))}
           </ul>
@@ -358,7 +530,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             ))}
           </select>
           <button
-            className="rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             type="submit"
           >
             {t("admin.createGroupSubmit")}
@@ -405,6 +577,44 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
       </section>
 
       <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5">
+        <h2 className="mb-4 text-lg font-semibold">{t("admin.addLearnerHeading")}</h2>
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => void onAddLearner(e)}>
+          <select
+            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            onChange={(e) => setLearnerGroupId(e.target.value)}
+            required
+            value={learnerGroupId}
+          >
+            <option value="">{t("admin.selectGroup")}</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          <select
+            className="rounded-md border border-mmw-border bg-mmw-input px-3 py-2 text-sm text-mmw-fg"
+            onChange={(e) => setLearnerUserId(e.target.value)}
+            required
+            value={learnerUserId}
+          >
+            <option value="">{t("admin.selectUser")}</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name} ({u.email})
+              </option>
+            ))}
+          </select>
+          <button
+            className="rounded-md bg-mmw-fg px-4 py-2 text-sm font-semibold text-mmw-bg hover:opacity-90 sm:col-span-2"
+            type="submit"
+          >
+            {t("admin.addLearnerSubmit")}
+          </button>
+        </form>
+      </section>
+
+      <section className="rounded-lg border border-mmw-border bg-mmw-surface p-5">
         <h2 className="mb-4 text-lg font-semibold">{t("admin.setKeywordsHeading")}</h2>
         <form className="grid gap-3" onSubmit={(e) => void onSetKeywords(e)}>
           <select
@@ -446,8 +656,15 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
         ) : (
           <ul className="divide-y divide-mmw-border rounded-lg border border-mmw-border bg-mmw-surface text-sm">
             {categories.map((c) => (
-              <li className="px-4 py-3" key={c.id}>
-                {c.name}
+              <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" key={c.id}>
+                <span>{c.name}</span>
+                <button
+                  className="text-sm font-medium text-red-700 hover:underline dark:text-red-400"
+                  onClick={() => void onDeleteCategory(c.id)}
+                  type="button"
+                >
+                  {t("common.delete")}
+                </button>
               </li>
             ))}
           </ul>
@@ -465,7 +682,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
             value={categoryName}
           />
           <button
-            className="rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+            className="rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             type="submit"
           >
             {t("admin.createCategorySubmit")}
@@ -474,7 +691,7 @@ export function AdminDashboard({ currentUserId }: { currentUserId: string }) {
       </section>
 
       <button
-        className="text-sm font-medium text-orange-700 hover:underline"
+        className="text-sm font-medium text-mmw-accent-text hover:underline"
         onClick={() => void loadAll()}
         type="button"
       >

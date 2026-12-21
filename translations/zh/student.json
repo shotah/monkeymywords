@@ -2,5 +2,8 @@
   "title": "学生工作台",
   "profileHeading": "个人资料",
   "groupsHeading": "你的小组",
-  "categoriesHeading": "你的分类"
+  "categoriesHeading": "你的分类",
+  "progressHeading": "你的进度",
+  "progressBody": "查看你的练习统计、分数和未掌握的词语。",
+  "progressLink": "查看你的进度"
 }

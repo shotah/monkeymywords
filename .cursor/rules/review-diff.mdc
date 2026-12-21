@@ -1,0 +1,14 @@
+---
+description: Review working-tree diffs with the repo dump script and checklist
+alwaysApply: false
+---
+
+# Review diffs
+
+When reviewing local changes, finishing a task, or inspecting a diff:
+
+1. Run `npm run review:diff` from the repo root.
+2. Follow `.cursor/skills/review-diff/SKILL.md`.
+3. Edit the files that fail the checklist, then dump again.
+
+Do not review from memory of the edits. Do not print secret files.

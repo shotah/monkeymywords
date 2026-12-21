@@ -1,7 +1,18 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
-import { jsonError, newId, normalizeKeyword, requireRole, requireSessionUser } from "@/lib/access";
+import {
+  HttpError,
+  jsonError,
+  newId,
+  normalizeKeyword,
+  requireExistingUserId,
+  requireRole,
+  requireSessionUser,
+} from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { groupKeywords, groups, groupStudents, groupTeachers, user } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import type { BatchItem } from "drizzle-orm/batch";
+import { asc, eq } from "drizzle-orm";
 
 type CreateGroupBody = {
   name?: string;
@@ -15,37 +26,47 @@ async function getAdminGroups(request: Request) {
     const actor = await requireSessionUser(request);
     requireRole(actor, "admin");
 
-    const { results: groupRows } = await env.DB.prepare(
-      `SELECT id, name, created_at FROM groups ORDER BY name`,
-    ).all<{ id: string; name: string; created_at: number }>();
+    const db = getDb();
+    const groupRows = await db
+      .select({
+        id: groups.id,
+        name: groups.name,
+        created_at: groups.created_at,
+      })
+      .from(groups)
+      .orderBy(asc(groups.name));
 
-    const groups = await Promise.all(
+    const groupsWithDetails = await Promise.all(
       groupRows.map(async (group) => {
-        const { results: keywords } = await env.DB.prepare(
-          "SELECT keyword FROM group_keywords WHERE group_id = ? ORDER BY keyword",
-        )
-          .bind(group.id)
-          .all<{ keyword: string }>();
+        const keywords = await db
+          .select({ keyword: groupKeywords.keyword })
+          .from(groupKeywords)
+          .where(eq(groupKeywords.group_id, group.id))
+          .orderBy(asc(groupKeywords.keyword));
 
-        const { results: teachers } = await env.DB.prepare(
-          `SELECT u.id, u.name, u.email
-           FROM group_teachers gt
-           INNER JOIN user u ON u.id = gt.teacher_user_id
-           WHERE gt.group_id = ?
-           ORDER BY u.name`,
-        )
-          .bind(group.id)
-          .all<{ id: string; name: string; email: string }>();
+        const teachers = await db
+          .select({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          })
+          .from(groupTeachers)
+          .innerJoin(user, eq(user.id, groupTeachers.teacher_user_id))
+          .where(eq(groupTeachers.group_id, group.id))
+          .orderBy(asc(user.name));
 
-        const { results: students } = await env.DB.prepare(
-          `SELECT u.id, u.name, u.email
-           FROM group_students gs
-           INNER JOIN user u ON u.id = gs.student_user_id
-           WHERE gs.group_id = ?
-           ORDER BY u.name`,
-        )
-          .bind(group.id)
-          .all<{ id: string; name: string; email: string }>();
+        const students = await db
+          .select({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          })
+          .from(groupStudents)
+          .innerJoin(user, eq(user.id, groupStudents.student_user_id))
+          .where(eq(groupStudents.group_id, group.id))
+          .orderBy(asc(user.name));
 
         return {
           ...group,
@@ -56,7 +77,7 @@ async function getAdminGroups(request: Request) {
       }),
     );
 
-    return json({ groups });
+    return json({ groups: groupsWithDetails });
   } catch (error) {
     return jsonError(error);
   }
@@ -77,34 +98,37 @@ async function postAdminGroups(request: Request) {
     const keywords = (body.keywords ?? []).map(normalizeKeyword).filter((k) => k.length > 0);
     const uniqueKeywords = [...new Set(keywords)];
 
-    const statements = [
-      env.DB.prepare("INSERT INTO groups (id, name) VALUES (?, ?)").bind(groupId, name),
+    const db = getDb();
+    const statements: BatchItem<"sqlite">[] = [
+      db.insert(groups).values({ id: groupId, name }),
       ...uniqueKeywords.map((keyword) =>
-        env.DB.prepare("INSERT INTO group_keywords (group_id, keyword) VALUES (?, ?)").bind(
-          groupId,
-          keyword,
-        ),
+        db.insert(groupKeywords).values({ group_id: groupId, keyword }),
       ),
     ];
 
     if (body.teacherUserId) {
       statements.push(
-        env.DB.prepare("INSERT INTO group_teachers (group_id, teacher_user_id) VALUES (?, ?)").bind(
-          groupId,
-          body.teacherUserId,
-        ),
+        db.insert(groupTeachers).values({
+          group_id: groupId,
+          teacher_user_id: body.teacherUserId,
+        }),
       );
     }
     if (body.studentUserId) {
+      await requireExistingUserId(body.studentUserId);
       statements.push(
-        env.DB.prepare("INSERT INTO group_students (group_id, student_user_id) VALUES (?, ?)").bind(
-          groupId,
-          body.studentUserId,
-        ),
+        db.insert(groupStudents).values({
+          group_id: groupId,
+          student_user_id: body.studentUserId,
+        }),
       );
     }
 
-    await env.DB.batch(statements);
+    const [first, ...rest] = statements;
+    if (!first) {
+      throw new HttpError("Failed to create group", 500);
+    }
+    await db.batch([first, ...rest]);
 
     return json(
       {

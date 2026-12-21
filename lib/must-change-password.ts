@@ -1,4 +1,6 @@
-import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { userMustChangePassword as userMustChangePasswordTable } from "@/lib/db/schema";
 import {
   assertPasswordChangeComplete,
   isApiExemptFromMustChangePassword,
@@ -12,25 +14,23 @@ export {
 };
 
 export async function markMustChangePassword(userId: string): Promise<void> {
-  await env.DB.prepare(
-    `INSERT INTO user_must_change_password (user_id) VALUES (?)
-     ON CONFLICT(user_id) DO NOTHING`,
-  )
-    .bind(userId)
-    .run();
+  await getDb()
+    .insert(userMustChangePasswordTable)
+    .values({ user_id: userId })
+    .onConflictDoNothing();
 }
 
 export async function clearMustChangePassword(userId: string): Promise<void> {
-  await env.DB.prepare(`DELETE FROM user_must_change_password WHERE user_id = ?`)
-    .bind(userId)
-    .run();
+  await getDb()
+    .delete(userMustChangePasswordTable)
+    .where(eq(userMustChangePasswordTable.user_id, userId));
 }
 
 export async function userMustChangePassword(userId: string): Promise<boolean> {
-  const row = await env.DB.prepare(
-    `SELECT 1 AS ok FROM user_must_change_password WHERE user_id = ? LIMIT 1`,
-  )
-    .bind(userId)
-    .first<{ ok: number }>();
-  return row !== null;
+  const row = await getDb()
+    .select({ user_id: userMustChangePasswordTable.user_id })
+    .from(userMustChangePasswordTable)
+    .where(eq(userMustChangePasswordTable.user_id, userId))
+    .get();
+  return row !== undefined;
 }

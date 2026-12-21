@@ -7,9 +7,11 @@ import {
   requireRole,
   requireSessionUser,
 } from "@/lib/access";
-import { env } from "cloudflare:workers";
+import { getDb } from "@/lib/db";
+import { user } from "@/lib/db/schema";
 import type { AppRole } from "@/lib/auth";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import { asc } from "drizzle-orm";
 
 async function getAdminUsers(request: Request) {
   try {
@@ -18,24 +20,24 @@ async function getAdminUsers(request: Request) {
 
     const superAdminUserId = await getSuperAdminUserId();
 
-    const { results: users } = await env.DB.prepare(
-      `SELECT id, name, email, role, emailVerified, banned, createdAt
-       FROM user
-       ORDER BY name`,
-    ).all<{
-      id: string;
-      name: string;
-      email: string;
-      role: string | null;
-      emailVerified: number;
-      banned: number | null;
-      createdAt: string;
-    }>();
+    const users = await getDb()
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        emailVerified: user.emailVerified,
+        banned: user.banned,
+        createdAt: user.createdAt,
+        image: user.image,
+      })
+      .from(user)
+      .orderBy(asc(user.name));
 
     return json({
-      users: (users ?? []).map((user) => ({
-        ...user,
-        superAdmin: superAdminUserId !== null && user.id === superAdminUserId,
+      users: users.map((row) => ({
+        ...row,
+        superAdmin: superAdminUserId !== null && row.id === superAdminUserId,
       })),
     });
   } catch (error) {
@@ -74,13 +76,13 @@ async function postAdminUsers(request: Request) {
       return json({ error: "role must be admin, teacher, or student" }, { status: 400 });
     }
 
-    const { user, password } = await createAppUserWithGeneratedPassword(request, {
+    const { user: createdUser, password } = await createAppUserWithGeneratedPassword(request, {
       email,
       name,
       role,
     });
 
-    return json({ user, password }, { status: 201 });
+    return json({ user: createdUser, password }, { status: 201 });
   } catch (error) {
     return jsonError(error);
   }

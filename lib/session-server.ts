@@ -8,6 +8,7 @@ export type ServerSession = {
   email: string;
   name: string;
   role: AppRole;
+  image: string | null;
   mustChangePassword: boolean;
 };
 
@@ -20,11 +21,16 @@ export async function getServerSession(): Promise<ServerSession | null> {
   const role = primaryRole(session.user.role as string | undefined);
   if (!role) return null;
   const mustChangePassword = await userMustChangePassword(session.user.id);
+  const image =
+    typeof session.user.image === "string" && session.user.image.length > 0
+      ? session.user.image
+      : null;
   return {
     userId: session.user.id,
     email: session.user.email,
     name: session.user.name,
     role,
+    image,
     mustChangePassword,
   };
 }

@@ -2,5 +2,8 @@
   "title": "Student dashboard",
   "profileHeading": "Your profile",
   "groupsHeading": "Your groups",
-  "categoriesHeading": "Your categories"
+  "categoriesHeading": "Your categories",
+  "progressHeading": "Your progress",
+  "progressBody": "Review your practice stats, scores, and missed words.",
+  "progressLink": "View your progress"
 }

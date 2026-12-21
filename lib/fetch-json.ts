@@ -5,7 +5,11 @@ export async function fetchJson<T>(
   const hasBody = init?.body !== undefined && init?.body !== null;
   const headers = new Headers(init?.headers);
   if (hasBody && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+    const body = init?.body;
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+    if (!isFormData) {
+      headers.set("Content-Type", "application/json");
+    }
   }
   const res = await fetch(input, {
     credentials: "include",

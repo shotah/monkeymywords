@@ -1,7 +1,9 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
 import { jsonError, requireRole, requireSessionUser } from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { groups, groupTeachers } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import { eq } from "drizzle-orm";
 
 type AssignTeacherBody = { teacherUserId?: string };
 
@@ -19,15 +21,18 @@ async function putGroupTeacher(
       return json({ error: "teacherUserId is required" }, { status: 400 });
     }
 
-    const group = await env.DB.prepare("SELECT id FROM groups WHERE id = ?").bind(groupId).first();
+    const db = getDb();
+    const group = await db
+      .select({ id: groups.id })
+      .from(groups)
+      .where(eq(groups.id, groupId))
+      .get();
     if (!group) {
       return json({ error: "Group not found" }, { status: 404 });
     }
 
-    await env.DB.prepare("DELETE FROM group_teachers WHERE group_id = ?").bind(groupId).run();
-    await env.DB.prepare("INSERT INTO group_teachers (group_id, teacher_user_id) VALUES (?, ?)")
-      .bind(groupId, teacherUserId)
-      .run();
+    await db.delete(groupTeachers).where(eq(groupTeachers.group_id, groupId));
+    await db.insert(groupTeachers).values({ group_id: groupId, teacher_user_id: teacherUserId });
 
     return json({ groupId, teacherUserId });
   } catch (error) {

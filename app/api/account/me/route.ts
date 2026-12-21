@@ -10,6 +10,7 @@ async function getAccountMe(request: Request) {
     return json({
       id: user.id,
       role: user.role,
+      image: user.image,
       mustChangePassword,
     });
   } catch (error) {

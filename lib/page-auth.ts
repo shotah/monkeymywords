@@ -42,3 +42,11 @@ export async function redirectIfSignedIn() {
   const session = await getServerSession();
   if (session) redirectForSignedInSession(session);
 }
+
+/** Signed-in users who must change password cannot stay on this page. */
+export async function redirectIfMustChangePassword() {
+  const session = await getServerSession();
+  if (session?.mustChangePassword) {
+    redirect(ACCOUNT_CHANGE_PASSWORD_PATH);
+  }
+}

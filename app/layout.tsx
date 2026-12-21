@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { MustChangePasswordLock } from "@/components/MustChangePasswordLock";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { getServerLocale } from "@/lib/locale-server";
+import { getServerSession } from "@/lib/session-server";
 import { getServerTheme } from "@/lib/theme-server";
 import { themeDocumentStyle } from "@/lib/themes";
 import { htmlLang } from "@/lib/locale";
@@ -19,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getServerLocale();
   const theme = await getServerTheme();
+  const session = await getServerSession();
   const { className: themeClassName, style: themeStyle } = themeDocumentStyle(theme);
 
   return (
@@ -26,6 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <ThemeProvider initialTheme={theme}>
           <LanguageProvider initialLocale={locale} key={locale}>
+            <MustChangePasswordLock mustChangePassword={session?.mustChangePassword === true} />
             {children}
           </LanguageProvider>
         </ThemeProvider>

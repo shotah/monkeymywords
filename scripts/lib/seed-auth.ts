@@ -1,24 +1,17 @@
 import { hashPassword } from "better-auth/crypto";
 import { betterAuth } from "better-auth";
 import { admin } from "better-auth/plugins";
+import { and, eq } from "drizzle-orm";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { ac, adminRole, studentRole, teacherRole } from "../../lib/permissions";
 import { shouldRecoverSeededAdmin } from "../../lib/auth-policy";
+import type * as schema from "../../lib/db/schema";
+import { account, superAdmin, user } from "../../lib/db/schema";
 import type { SeedAdmin } from "./seed-config";
 
 export const SUPER_ADMIN_ROW_ID = 1;
 
-export type SeedExistingAdminByEmail = {
-  id: string;
-  role: string | null;
-  banned: number | null;
-  banExpires: string | null;
-};
-
-export type SeedAdminDatabase = {
-  findExistingByEmail: (email: string) => Promise<SeedExistingAdminByEmail | null | undefined>;
-  execute: (sql: string, params: unknown[]) => Promise<void>;
-  queryFirst: <T>(sql: string, params: unknown[]) => Promise<T | null | undefined>;
-};
+export type SeedDrizzleDb = BaseSQLiteDatabase<"sync" | "async", unknown, typeof schema>;
 
 export function createSeedAuth(database: unknown, secret: string, baseURL: string) {
   return betterAuth({
@@ -40,63 +33,109 @@ export function createSeedAuth(database: unknown, secret: string, baseURL: strin
   });
 }
 
-export async function upsertSuperAdminUserId(db: SeedAdminDatabase, userId: string): Promise<void> {
-  await db.execute(
-    `INSERT INTO super_admin (id, user_id) VALUES (?, ?)
-     ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id`,
-    [SUPER_ADMIN_ROW_ID, userId],
+export async function upsertSuperAdminUserId(db: SeedDrizzleDb, userId: string): Promise<void> {
+  await Promise.resolve(
+    db
+      .insert(superAdmin)
+      .values({ id: SUPER_ADMIN_ROW_ID, user_id: userId })
+      .onConflictDoUpdate({
+        target: superAdmin.id,
+        set: { user_id: userId },
+      })
+      .run(),
   );
 }
 
 export async function restoreSeededAdminUser(
-  db: SeedAdminDatabase,
+  db: SeedDrizzleDb,
   userId: string,
   seedAdmin: SeedAdmin,
 ): Promise<void> {
   const hashedPassword = await hashPassword(seedAdmin.password);
   const now = new Date().toISOString();
 
-  await db.execute(
-    `UPDATE user SET name = ?, role = ?, banned = NULL, banReason = NULL, banExpires = NULL, updatedAt = ?
-     WHERE id = ?`,
-    [seedAdmin.name, "admin", now, userId],
+  await Promise.resolve(
+    db
+      .update(user)
+      .set({
+        name: seedAdmin.name,
+        role: "admin",
+        banned: null,
+        banReason: null,
+        banExpires: null,
+        updatedAt: now,
+      })
+      .where(eq(user.id, userId))
+      .run(),
   );
 
-  const existingAccount = await db.queryFirst<{ id: string }>(
-    `SELECT id FROM account WHERE userId = ? AND providerId = ? LIMIT 1`,
-    [userId, "credential"],
+  const existingAccount = await Promise.resolve(
+    db
+      .select({ id: account.id })
+      .from(account)
+      .where(and(eq(account.userId, userId), eq(account.providerId, "credential")))
+      .get(),
   );
 
   if (existingAccount) {
-    await db.execute(
-      `UPDATE account SET password = ?, updatedAt = ? WHERE userId = ? AND providerId = ?`,
-      [hashedPassword, now, userId, "credential"],
+    await Promise.resolve(
+      db
+        .update(account)
+        .set({
+          password: hashedPassword,
+          updatedAt: now,
+        })
+        .where(and(eq(account.userId, userId), eq(account.providerId, "credential")))
+        .run(),
     );
     return;
   }
 
   const accountId = crypto.randomUUID();
-  await db.execute(
-    `INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [accountId, userId, "credential", userId, hashedPassword, now, now],
+  await Promise.resolve(
+    db
+      .insert(account)
+      .values({
+        id: accountId,
+        accountId: userId,
+        providerId: "credential",
+        userId,
+        password: hashedPassword,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run(),
   );
 }
 
-async function userHasCredentialAccount(db: SeedAdminDatabase, userId: string): Promise<boolean> {
-  const row = await db.queryFirst<{ id: string }>(
-    `SELECT id FROM account WHERE userId = ? AND providerId = ? LIMIT 1`,
-    [userId, "credential"],
+async function userHasCredentialAccount(db: SeedDrizzleDb, userId: string): Promise<boolean> {
+  const row = await Promise.resolve(
+    db
+      .select({ id: account.id })
+      .from(account)
+      .where(and(eq(account.userId, userId), eq(account.providerId, "credential")))
+      .get(),
   );
   return row !== null && row !== undefined;
 }
 
 export async function ensureAdminUser(
   auth: ReturnType<typeof createSeedAuth>,
-  db: SeedAdminDatabase,
+  db: SeedDrizzleDb,
   seedAdmin: SeedAdmin,
 ): Promise<string> {
-  const existing = await db.findExistingByEmail(seedAdmin.email);
+  const existing = await Promise.resolve(
+    db
+      .select({
+        id: user.id,
+        role: user.role,
+        banned: user.banned,
+        banExpires: user.banExpires,
+      })
+      .from(user)
+      .where(eq(user.email, seedAdmin.email))
+      .get(),
+  );
   let userId: string;
 
   if (existing) {

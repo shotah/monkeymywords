@@ -35,7 +35,7 @@ export default async function AppsPage() {
             <p className="mt-2 text-sm text-mmw-muted">{t(locale, app.bodyKey)}</p>
             <p className="mt-3 text-sm font-medium">{t(locale, "apps.deckAnimals")}</p>
             <Link
-              className="mt-4 inline-flex w-fit rounded-md bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+              className="mt-4 inline-flex w-fit rounded-md bg-mmw-accent px-4 py-2 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
               href={app.href}
             >
               {t(locale, "apps.openApp")}

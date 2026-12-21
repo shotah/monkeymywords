@@ -1,0 +1,20 @@
+{
+  "extends": ["markuplint:recommended-react"],
+  "parser": {
+    "\\.[jt]sx$": "@markuplint/jsx-parser"
+  },
+  "specs": {
+    "\\.[jt]sx$": "@markuplint/react-spec"
+  },
+  "rules": {
+    "no-event-handler-attr": false
+  },
+  "overrides": {
+    "app/layout.tsx": {
+      "rules": {
+        "permitted-contents": false
+      }
+    }
+  },
+  "excludeFiles": ["node_modules/**", ".next/**", ".vinext/**", ".cloudflare/**", "dist/**"]
+}

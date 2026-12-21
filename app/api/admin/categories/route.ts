@@ -1,7 +1,9 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
 import { jsonError, newId, requireRole, requireSessionUser } from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { categories } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import { asc } from "drizzle-orm";
 
 type CreateCategoryBody = { name?: string };
 
@@ -10,11 +12,16 @@ async function getAdminCategories(request: Request) {
     const actor = await requireSessionUser(request);
     requireRole(actor, "admin");
 
-    const { results: categories } = await env.DB.prepare(
-      `SELECT id, name, created_at FROM categories ORDER BY name`,
-    ).all<{ id: string; name: string; created_at: number }>();
+    const categoryRows = await getDb()
+      .select({
+        id: categories.id,
+        name: categories.name,
+        created_at: categories.created_at,
+      })
+      .from(categories)
+      .orderBy(asc(categories.name));
 
-    return json({ categories });
+    return json({ categories: categoryRows });
   } catch (error) {
     return jsonError(error);
   }
@@ -32,7 +39,7 @@ async function postAdminCategories(request: Request) {
     }
 
     const id = newId();
-    await env.DB.prepare("INSERT INTO categories (id, name) VALUES (?, ?)").bind(id, name).run();
+    await getDb().insert(categories).values({ id, name });
 
     return json({ category: { id, name } }, { status: 201 });
   } catch (error) {

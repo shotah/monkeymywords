@@ -1,4 +1,6 @@
-import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { appRateLimit } from "@/lib/db/schema";
 import {
   rateLimitAfterRequest,
   rateLimitConfigForRequest,
@@ -27,25 +29,27 @@ type RateLimitStore = {
 };
 
 async function defaultRateLimitStore(): Promise<RateLimitStore> {
-  const db = env.DB;
+  const db = getDb();
   return {
     async get(key) {
-      return db
-        .prepare(`SELECT count, window_start FROM app_rate_limit WHERE key = ?`)
-        .bind(key)
-        .first<{ count: number; window_start: number }>();
+      const row = await db
+        .select({ count: appRateLimit.count, window_start: appRateLimit.window_start })
+        .from(appRateLimit)
+        .where(eq(appRateLimit.key, key))
+        .get();
+      return row ?? null;
     },
     async set(key, bucket) {
       await db
-        .prepare(
-          `INSERT INTO app_rate_limit (key, count, window_start)
-           VALUES (?, ?, ?)
-           ON CONFLICT(key) DO UPDATE SET
-             count = excluded.count,
-             window_start = excluded.window_start`,
-        )
-        .bind(key, bucket.count, bucket.windowStartSec)
-        .run();
+        .insert(appRateLimit)
+        .values({ key, count: bucket.count, window_start: bucket.windowStartSec })
+        .onConflictDoUpdate({
+          target: appRateLimit.key,
+          set: {
+            count: bucket.count,
+            window_start: bucket.windowStartSec,
+          },
+        });
     },
   };
 }

@@ -1,7 +1,16 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
-import { jsonError, normalizeKeyword, requireRole, requireSessionUser } from "@/lib/access";
+import {
+  HttpError,
+  jsonError,
+  normalizeKeyword,
+  requireRole,
+  requireSessionUser,
+} from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { groupKeywords, groups } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import type { BatchItem } from "drizzle-orm/batch";
+import { eq } from "drizzle-orm";
 
 type SetKeywordsBody = { keywords?: string[] };
 
@@ -18,22 +27,27 @@ async function putGroupKeywords(
     const keywords = (body.keywords ?? []).map(normalizeKeyword).filter((k) => k.length > 0);
     const uniqueKeywords = [...new Set(keywords)];
 
-    const group = await env.DB.prepare("SELECT id FROM groups WHERE id = ?").bind(groupId).first();
+    const db = getDb();
+    const group = await db
+      .select({ id: groups.id })
+      .from(groups)
+      .where(eq(groups.id, groupId))
+      .get();
     if (!group) {
       return json({ error: "Group not found" }, { status: 404 });
     }
 
-    await env.DB.prepare("DELETE FROM group_keywords WHERE group_id = ?").bind(groupId).run();
+    await db.delete(groupKeywords).where(eq(groupKeywords.group_id, groupId));
 
     if (uniqueKeywords.length > 0) {
-      await env.DB.batch(
-        uniqueKeywords.map((keyword) =>
-          env.DB.prepare("INSERT INTO group_keywords (group_id, keyword) VALUES (?, ?)").bind(
-            groupId,
-            keyword,
-          ),
-        ),
-      );
+      const inserts = uniqueKeywords.map((keyword) =>
+        db.insert(groupKeywords).values({ group_id: groupId, keyword }),
+      ) satisfies BatchItem<"sqlite">[];
+      const [first, ...rest] = inserts;
+      if (!first) {
+        throw new HttpError("Failed to update keywords", 500);
+      }
+      await db.batch([first, ...rest]);
     }
 
     return json({ groupId, keywords: uniqueKeywords });

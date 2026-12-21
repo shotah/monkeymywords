@@ -74,6 +74,11 @@ class RemoteD1PreparedStatement {
     }
     return row;
   }
+
+  async raw<T = unknown[]>(): Promise<T[]> {
+    const { results } = await this.all<Record<string, unknown>>();
+    return results.map((row) => Object.keys(row).map((key) => row[key])) as T[];
+  }
 }
 
 export class RemoteD1Database {

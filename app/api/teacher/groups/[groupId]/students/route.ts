@@ -1,5 +1,4 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
 import { createAppUserWithGeneratedPassword } from "@/lib/create-app-user";
 import {
   HttpError,
@@ -9,6 +8,8 @@ import {
   requireSessionUser,
   requireTeacherGroup,
 } from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { groupStudents } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
 
 type AddStudentBody = {
@@ -60,11 +61,10 @@ async function postGroupStudent(
       await requireExistingStudentUserId(studentUserId);
     }
 
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO group_students (group_id, student_user_id) VALUES (?, ?)",
-    )
-      .bind(groupId, studentUserId)
-      .run();
+    await getDb()
+      .insert(groupStudents)
+      .values({ group_id: groupId, student_user_id: studentUserId })
+      .onConflictDoNothing();
 
     return json(
       { groupId, studentUserId, ...(generatedPassword ? { password: generatedPassword } : {}) },

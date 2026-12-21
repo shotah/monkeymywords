@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
 
@@ -26,10 +30,7 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-      - run: npm run lint
-      - run: npm run fmt:check
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run check
 
       - name: Build Worker (production D1 binding on main)
         run: npx cf build

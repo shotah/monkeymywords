@@ -1,7 +1,9 @@
 import { json } from "@/lib/http";
-import { env } from "cloudflare:workers";
 import { jsonError, requireRole, requireSessionUser, studentInTeacherGroup } from "@/lib/access";
+import { getDb } from "@/lib/db";
+import { categories, studentCategories } from "@/lib/db/schema";
 import { withApiRateLimit } from "@/lib/rate-limit";
+import { eq } from "drizzle-orm";
 
 type AssignCategoryBody = { categoryId?: string };
 
@@ -24,20 +26,27 @@ async function postStudentCategory(
       return json({ error: "categoryId is required" }, { status: 400 });
     }
 
-    const category = await env.DB.prepare("SELECT id, name FROM categories WHERE id = ?")
-      .bind(categoryId)
-      .first<{ id: string; name: string }>();
+    const db = getDb();
+    const category = await db
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .where(eq(categories.id, categoryId))
+      .get();
     if (!category) {
       return json({ error: "Category not found" }, { status: 404 });
     }
 
-    await env.DB.prepare(
-      `INSERT INTO student_categories (student_user_id, category_id, assigned_by_user_id)
-       VALUES (?, ?, ?)
-       ON CONFLICT(student_user_id, category_id) DO UPDATE SET assigned_by_user_id = excluded.assigned_by_user_id`,
-    )
-      .bind(studentUserId, categoryId, teacher.id)
-      .run();
+    await db
+      .insert(studentCategories)
+      .values({
+        student_user_id: studentUserId,
+        category_id: categoryId,
+        assigned_by_user_id: teacher.id,
+      })
+      .onConflictDoUpdate({
+        target: [studentCategories.student_user_id, studentCategories.category_id],
+        set: { assigned_by_user_id: teacher.id },
+      });
 
     return json({
       studentUserId,

@@ -29,7 +29,7 @@ export default async function Home() {
     <AppShell session={session}>
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">
+          <p className="text-sm font-semibold uppercase tracking-wide text-mmw-accent-text">
             {t(locale, "home.eyebrow")}
           </p>
           <h1 className="max-w-2xl text-4xl font-semibold leading-tight">
@@ -37,7 +37,7 @@ export default async function Home() {
           </h1>
           <p className="max-w-2xl text-lg leading-8 text-mmw-fg/90">{t(locale, "home.intro")}</p>
           <Link
-            className="inline-flex w-fit rounded-md bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
+            className="inline-flex w-fit rounded-md bg-mmw-accent px-5 py-2.5 text-sm font-semibold text-mmw-accent-fg hover:bg-mmw-accent-hover"
             href="/login"
           >
             {t(locale, "home.ctaLogin")}

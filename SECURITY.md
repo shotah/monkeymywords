@@ -24,7 +24,7 @@ We aim to acknowledge reports within a reasonable time and will coordinate discl
 
 - A clear description of the issue and the impact (confidentiality, integrity, availability).
 - Steps to reproduce, including environment (local `vite dev`, preview, or deployed Worker).
-- Affected routes or APIs (e.g. `/api/auth/*`, `/api/admin/*`, `/api/teacher/*`, `/api/student/*`).
+- Affected routes or APIs (e.g. `/api/auth/*`, `/api/admin/*`, `/api/teacher/*`, `/api/student/*`, `/api/avatars/*`).
 - Any proof-of-concept only if needed to demonstrate impact—keep it minimal.
 - Your preferred contact for follow-up (GitHub handle is fine).
 
@@ -41,6 +41,7 @@ In scope for this policy:
 
 - The **vinext** application (Vite build, Cloudflare Worker via `vinext/server/fetch-handler`).
 - **Cloudflare D1** data access, migrations, and bindings.
+- **Cloudflare R2** avatar storage (`monkeymywords-avatars`, binding `AVATARS`) and authenticated `/api/avatars/*` delivery (private bucket; role-scoped view/edit).
 - **Better Auth** (sessions, email/password, role checks).
 - **Role-protected HTTP APIs** (`lib/access.ts`, `lib/roles.ts`, admin / teacher / student routes).
 - **GitHub Actions** workflows that build, test, audit, and deploy this app.
